@@ -76,3 +76,21 @@ validated design system. See [AGENTS.md](AGENTS.md) for the current styling rule
 - **Public configuration:** the single `VITE_API_URL` entry targets Production and Preview and matches `https://pawpal-backend-ekyt.onrender.com/api`. Only this public value was retrieved; no secret was requested or copied to an environment file.
 - **Preview protection:** Vercel Authentication is enabled for deployments outside custom domains. A `version-two` push creates a protected preview while `main` continues serving production. Preview browser requests to the production API are outside its existing CORS allowlist, so this preview is for interface/build review; full API workflows were checked locally and require the controlled backend/frontend release.
 - **Limits:** inspection did not alter project settings or deploy production. Source/provider settings, not assumptions from an old README, determine the release targets. See the backend [release guide](../leonis-backend/docs/deploy-v2.md).
+
+## Verified protected v2 preview
+
+**Checked:** 20 November 2026, after publishing frontend `version-two`.
+
+- **Source:** commit `bdc031dbbd817150a4f83737199afd162c7376e9`, Vercel deployment `dpl_5czEmqdRv8BbqxGwZNBu2aM9ztAc`, [protected preview](https://pawpal-36yl9p5ci-umair-iqbal-projects.vercel.app). Provider status is READY; the existing custom production domain still points to the prior v1 deployment.
+- **Direct browser evidence:** landing/signup, direct `/signup` reloads, 320/390 px widths, light/dark themes and English/Urdu RTL passed. No horizontal overflow was observed. Urdu direction is scoped to the app's `lang="ur" dir="rtl"` wrapper. No accounts/orders were submitted.
+- [Vercel: staging and promoting](https://vercel.com/docs/deployments/promoting-a-deployment#staging-and-promoting-a-production-deployment) supports staging a true production build with domain auto-assignment disabled and promoting that same build. This is the proposed publication step, not an action already performed.
+- **Limits:** production API CORS excludes preview origins. Full hosted API workflows remain pending the controlled release; preview layout success does not prove them. Exact candidates and proposed actions are in the [production release review](../leonis-backend/docs/v2-production-release-review.md).
+
+## Published v2 frontend
+
+**Checked:** 20 November 2026, after the owner resumed the held production release.
+
+- **Direct evidence:** production build `dpl_6tdh3MqhPWFiULQn7iKdXYWa1pnX`, source `bdc031dbbd817150a4f83737199afd162c7376e9`, is READY. It was staged and inspected before promotion. Vercel's alias API confirms `pawpal.umairiqbal.tech` points to this deployment.
+- **Hosted checks:** live store/marketplace API requests complete; marketplace route reload works. Urdu/dark store at 390 px and Urdu/light marketplace at 320 px fit without horizontal overflow and use RTL headings. Production API/CORS and authorization-header preflight pass. Theme/language were restored and viewport reset.
+- **Release controls:** production tracks `version-two`; the Dashboard confirms custom-domain auto-assignment is disabled after promotion. No `main` or secret changes were made.
+- **Limits:** the owner confirmed live login after password recovery. The remaining authenticated browser checks require an owner session. See [release results](../leonis-backend/docs/v2-release-results.md) for backend migration and data-preservation evidence and the remaining hosted checks.
