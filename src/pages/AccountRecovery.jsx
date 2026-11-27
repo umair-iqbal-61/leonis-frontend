@@ -23,7 +23,7 @@ export default function AccountRecovery({ mode }) {
   const verify = mode === 'verify'
   const reset = mode === 'reset'
   const needsToken = Boolean(token) && (reset || verify)
-  const complete = result === 'verified' || result === 'resetDone'
+  const complete = ['verified', 'resetDone', 'approvalPending'].includes(result)
   const canSend = status === 'enabled' || needsToken
 
   async function submit(event) {
@@ -32,9 +32,9 @@ export default function AccountRecovery({ mode }) {
     setBusy(true); setError(''); setResult('')
     try {
       if (needsToken) {
-        await apiFetch(verify ? '/auth/verify-email' : '/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) })
+        const response = await apiFetch(verify ? '/auth/verify-email' : '/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) })
         setPassword('')
-        setResult(verify ? 'verified' : 'resetDone')
+        setResult(reset ? 'resetDone' : response.pending ? 'approvalPending' : 'verified')
         navigate(pathname, { replace: true, state })
       } else {
         await apiFetch(verify ? '/auth/resend-verification' : '/auth/forgot-password', {
@@ -61,7 +61,7 @@ export default function AccountRecovery({ mode }) {
       {!complete && !needsToken && !reset && status === 'error' && <p role="alert" className="mt-4">{t('error')}</p>}
       {!complete && (reset ? needsToken : canSend) && <form className="mt-6 grid gap-5" onSubmit={submit}>
         {needsToken ? <PasswordField value={password} onChange={event => setPassword(event.target.value)}
-          autoComplete={reset ? 'new-password' : 'current-password'} minLength={reset ? 15 : undefined} />
+          autoComplete={reset ? 'new-password' : 'current-password'} minLength={reset ? 8 : undefined} />
           : <label className="grid gap-2">{t(verify ? 'username' : 'email')}
             <input className={marketInput} type={verify ? 'text' : 'email'} autoComplete={verify ? 'username' : 'email'}
               dir="ltr" required value={value} maxLength={verify ? 128 : 254} onChange={event => setValue(event.target.value)} />

@@ -10,7 +10,7 @@ function Form({ workspace }) {
     event.preventDefault(); if (busy) return; setBusy(true); setError(false); setSaved(false)
     try { await workspace.update({ workspaces: enabled, activeWorkspace: active }); setSaved(true) }
     catch { setError(true) } finally { setBusy(false) }
-  }}><h1 className="text-3xl font-semibold">{t('workspaces')}</h1><p className="text-muted leading-relaxed">{t('enableHint')}</p>
+  }}><p className="text-muted leading-relaxed">{t('enableHint')}</p>
     <fieldset className="divide-y divide-line" disabled={busy}><legend className="sr-only">{t('choose')}</legend>{['PETS', 'LIVESTOCK'].map(value => <label key={value} className="flex items-start gap-4 py-5"><input className="h-5 w-5 mt-1 shrink-0 accent-violet-700" type="checkbox" checked={enabled.includes(value)} onChange={event => {
       const values = event.target.checked ? [...enabled, value] : enabled.filter(item => item !== value)
       setEnabled(values); if (!values.includes(active)) setActive(values[0] ?? ''); setSaved(false)

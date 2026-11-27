@@ -9,6 +9,7 @@ import { workspaceText } from '../lib/workspace'
 import { useAccountEmailOptions } from '../hooks/useAccountEmailOptions'
 import { emailError, emailText } from '../lib/accountEmail'
 
+const minimumPasswordLength = 8
 
 export default function Signup({ setSession }) {
   const { state } = useLocation()
@@ -27,6 +28,10 @@ export default function Signup({ setSession }) {
     e.preventDefault()
     if (emailStatus !== 'enabled' && emailStatus !== 'disabled') return
     setError('')
+    if ([...password].length < minimumPasswordLength || !password.trim() || new TextEncoder().encode(password).length > 72) {
+      setError(t('passwordHint'))
+      return
+    }
     try {
       setLoading(true)
       const result = await apiFetch('/auth/register', {
@@ -86,7 +91,7 @@ export default function Signup({ setSession }) {
             <span id="signup-email-hint" className="text-muted text-[13px]">{emailText(language, 'emailHint')}</span>
           </div>}
           <PasswordField value={password} onChange={event => setPassword(event.target.value)}
-            autoComplete="new-password" minLength={15} describedBy="signup-password-hint" />
+            autoComplete="new-password" minLength={minimumPasswordLength} describedBy="signup-password-hint" />
           <p id="signup-password-hint" className="text-muted text-[13px] leading-[1.7]">{t('passwordHint')}</p>
           <label>{workspaceText(language, 'choose')}
             <select value={workspace} onChange={event => setWorkspace(event.target.value)} required disabled={loading}>

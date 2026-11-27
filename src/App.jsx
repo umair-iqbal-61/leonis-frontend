@@ -28,12 +28,11 @@ import BarnList from './pages/barns/BarnList'
 import BarnDetail from './pages/barns/BarnDetail'
 import WorkspaceProvider from './components/WorkspaceProvider'
 import WorkspaceGate from './components/WorkspaceGate'
-import Workspaces from './pages/Workspaces'
 import { useLanguage } from './hooks/useLanguage'
 import { recordText } from './lib/recordLanguage'
 
 const AccountRecovery = lazy(() => import('./pages/AccountRecovery'))
-const AccountEmail = lazy(() => import('./pages/AccountEmail'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 function AccountLoading() {
   const { language } = useLanguage()
@@ -79,8 +78,9 @@ export default function App() {
         <Route path="/verify-email" element={<AccountRecovery key="verify" mode="verify" />} />
         <Route path="/forgot-password" element={<AccountRecovery key="forgot" mode="forgot" />} />
         <Route path="/reset-password" element={<AccountRecovery key="reset" mode="reset" />} />
-        <Route path="/account/email" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><AccountEmail /></Dashboard></ProtectedRoute>} />
-        <Route path="/workspaces" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><Workspaces /></Dashboard></ProtectedRoute>} />
+        <Route path="/settings" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><Settings setSession={setSession} /></Dashboard></ProtectedRoute>} />
+        <Route path="/account/email" element={<Navigate to="/settings" replace />} />
+        <Route path="/workspaces" element={<Navigate to="/settings?section=workspaces" replace />} />
         <Route path="/pets" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><WorkspaceGate required="PETS"><PetList workspace="PETS" /></WorkspaceGate></Dashboard></ProtectedRoute>} />
         <Route path="/livestock" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><WorkspaceGate required="LIVESTOCK"><PetList workspace="LIVESTOCK" /></WorkspaceGate></Dashboard></ProtectedRoute>} />
         <Route path="/livestock/add" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><WorkspaceGate required="LIVESTOCK"><AddPet key="add-cattle" workspace="LIVESTOCK" /></WorkspaceGate></Dashboard></ProtectedRoute>} />

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
 import { useEffect, useState } from 'react'
@@ -14,7 +15,7 @@ export default function Reminders({ petId }) {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [adding, setAdding] = useState(false)
-  const [notifStatus, setNotifStatus] = useState(window.Notification?.permission || 'unsupported')
+  const notifStatus = window.Notification?.permission
   const [form, setForm] = useState({
     title: '', type: 'feeding', remindAt: '08:00', days: ['daily'], isActive: true
   })
@@ -48,11 +49,6 @@ export default function Reminders({ petId }) {
 
     return () => controller.abort()
   }, [petId])
-
-  const requestNotifPermission = async () => {
-    const result = await Notification.requestPermission()
-    setNotifStatus(result)
-  }
 
   const toggleDay = (day) => {
     if (day === 'daily') { setForm(f => ({ ...f, days: ['daily'] })); return }
@@ -144,26 +140,10 @@ export default function Reminders({ petId }) {
         {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
       </div>
 
-      {/* Notification permission banner */}
-      {notifStatus !== 'granted' && notifStatus !== 'unsupported' && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30 rounded-xl p-3 mb-4 flex justify-between items-center">
-          <p className="text-xs text-amber-700 dark:text-amber-400">
-            {notifStatus === 'denied'
-              ? t('notificationsBlocked')
-              : t('enableNotifications')}
-          </p>
-          {notifStatus !== 'denied' && (
-            <button onClick={requestNotifPermission}
-              className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none">
-              {t('enable')}
-            </button>
-          )}
-        </div>
-      )}
+      {notifStatus === 'default' && <Link to="/settings?section=preferences"
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">
+        {t('enableNotifications')}
+      </Link>}
 
       {/* Add form */}
       {
