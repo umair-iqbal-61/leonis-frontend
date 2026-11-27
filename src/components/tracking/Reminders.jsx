@@ -50,6 +50,8 @@ export default function Reminders({ petId }) {
     return () => controller.abort()
   }, [petId])
 
+
+
   const toggleDay = (day) => {
     if (day === 'daily') { setForm(f => ({ ...f, days: ['daily'] })); return }
     setForm(f => {
@@ -109,6 +111,7 @@ export default function Reminders({ petId }) {
   }
 
   const handleDelete = async (id) => {
+    if (!window.confirm(t('confirmRecordDelete'))) return
     try {
       await apiFetch(`/pets/${petId}/reminders/${id}`, {
         method: 'DELETE'

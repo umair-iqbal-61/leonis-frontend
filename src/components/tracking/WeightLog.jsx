@@ -3,7 +3,7 @@ import { recordText } from '../../lib/recordLanguage'
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../../lib/api'
 
-export default function WeightLog({ petId }) {
+export default function WeightLog({ petId, onChange }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [logs, setLogs] = useState([])
@@ -11,6 +11,7 @@ export default function WeightLog({ petId }) {
   const [form, setForm] = useState({ weight: '', notes: '' })
   const [adding, setAdding] = useState(false)
   const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
 
   const fetchLogs = async () => {
@@ -42,38 +43,52 @@ export default function WeightLog({ petId }) {
     return () => controller.abort()
   }, [petId])
 
-  const handleAdd = async (e) => {
+  function openForm(log) {
+    setEditingId(log?.id ?? null)
+    setForm({ weight: log?.weight ?? '', notes: log?.notes ?? '' })
+    setError('')
+    setShowForm(true)
+  }
+
+  const handleSave = async (e) => {
     e.preventDefault()
+    if (adding) return
+    if (!(Number(form.weight) > 0)) { setError(t('invalidWeight')); return }
+    setError('')
     setAdding(true)
     try {
-      await apiFetch(`/pets/${petId}/weights`, {
-        method: "POST",
-        body: JSON.stringify({
-          ...form
-        })
+      const path = `/pets/${petId}/weights`
+      await apiFetch(editingId ? `${path}/${editingId}` : path, {
+        method: editingId ? 'PATCH' : 'POST',
+        body: JSON.stringify(form)
       })
 
-      setForm({ weight: '', notes: '' })
       setShowForm(false)
-      setAdding(false)
-      fetchLogs()
+      onChange()
+      await fetchLogs()
     } catch (error) {
-      setError(error.message)
+      setError(error.code === 'INVALID_WEIGHT' ? t('invalidWeight') : error.message)
+    } finally {
       setAdding(false)
     }
   }
 
   const handleDelete = async (id) => {
+    if (adding || !window.confirm(t('confirmRecordDelete'))) return
+    setAdding(true)
+    setError('')
     try {
       await apiFetch(`/pets/${petId}/weights/${id}`, {
         method: 'DELETE'
       })
 
-      fetchLogs()
-      setLoading(false)
+      if (editingId === id) setShowForm(false)
+      onChange()
+      await fetchLogs()
     } catch (error) {
       setError(error.message)
-      setLoading(false)
+    } finally {
+      setAdding(false)
     }
   }
 
@@ -93,7 +108,7 @@ export default function WeightLog({ petId }) {
             <span className="ms-1 text-sm text-accent">{trend}</span>
           )}
         </h3>
-        <button onClick={() => setShowForm(!showForm)}
+        <button disabled={adding} onClick={() => openForm()}
           className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
@@ -105,7 +120,7 @@ export default function WeightLog({ petId }) {
       </div>
 
       {showForm && (
-        <form onSubmit={handleAdd}
+        <form onSubmit={handleSave} aria-label={t(editingId ? 'editWeight' : 'logWeight')}
           className="grid gap-5 text-ink [&>label]:grid [&>label]:gap-2 [&>label]:min-w-0 [&>label]:text-[14px]
               [&>label]:font-medium [&_:is(input:not([type='checkbox']),select,textarea)]:block
               [&_:is(input:not([type='checkbox']),select,textarea)]:w-full
@@ -124,7 +139,7 @@ export default function WeightLog({ petId }) {
               [&_:is(input:not([type='checkbox']),select,textarea)]:leading-[1.5] [&_textarea]:resize-y [&_textarea]:min-h-26
               mb-6 p-5 border border-line rounded-2xl max-md:py-4 max-md:px-3">
           <label className="grid gap-2 min-w-0 text-[14px] font-medium">{t('weightKg')}
-            <input className={inputClass} type="number" step="0.1" min="0"
+            <input className={inputClass} type="number" step="any" min="0"
             value={form.weight}
             onChange={e => setForm(f => ({ ...f, weight: e.target.value }))} required />
           </label>
@@ -133,7 +148,7 @@ export default function WeightLog({ petId }) {
             value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
           </label>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setShowForm(false)}
+            <button type="button" disabled={adding} onClick={() => setShowForm(false)}
               className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
@@ -168,13 +183,16 @@ export default function WeightLog({ petId }) {
                 </p>
                 {log.notes && <p className="text-xs text-muted mt-0.5">{log.notes}</p>}
               </div>
-              <button aria-label={t('remove')} onClick={() => handleDelete(log.id)}
+              <div className="flex flex-wrap justify-end gap-1">
+              <button type="button" disabled={adding} onClick={() => openForm(log)} className="rounded-control px-3 text-sm text-accent hover:bg-surface">{t('edit')}</button>
+              <button type="button" disabled={adding} aria-label={t('remove')} onClick={() => handleDelete(log.id)}
                 className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
               hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">
                 ✕
               </button>
+              </div>
             </div>
           ))}
         </div>

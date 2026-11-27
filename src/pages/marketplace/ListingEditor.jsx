@@ -6,19 +6,31 @@ import { recordText } from '../../lib/recordLanguage'
 import { marketText, marketSpecies, marketInput, marketButton, marketPrimary } from '../../lib/marketplace'
 
 const blank = { title: '', description: '', species: 'dairy-cattle', breed: '', age: '', price: '', location: '', phone: '', whatsapp: '' }
+const drafts = new Map()
+let draftSession
+
+function sessionDrafts() {
+  const token = localStorage.getItem('token')
+  if (token !== draftSession) { drafts.clear(); draftSession = token }
+  return drafts
+}
+
+const listingForm = data => Object.fromEntries(Object.keys(blank).map(key => [key, data[key] ?? '']))
+
 export default function ListingEditor() {
   const { id } = useParams()
+  const draftKey = id ?? 'new'
   const navigate = useNavigate()
   const { language } = useLanguage()
   const t = (key, params) => marketText(language, key, params)
-  const [form, setForm] = useState(blank)
+  const [form, setForm] = useState(() => sessionDrafts().get(draftKey) ?? blank)
   const [item, setItem] = useState(null)
   const [loadedId, setLoadedId] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [consent, setConsent] = useState(false)
-  const [dirty, setDirty] = useState(false)
+  const [dirty, setDirty] = useState(() => sessionDrafts().has(draftKey))
   const [retry, setRetry] = useState(0)
   const fileRef = useRef(null)
   useEffect(() => {
@@ -27,12 +39,23 @@ export default function ListingEditor() {
     apiFetch(`/listings/mine/${id}`, { signal: controller.signal }).then(({ data }) => {
       if (controller.signal.aborted) return
       setItem(data)
-      setForm(Object.fromEntries(Object.keys(blank).map(key => [key, data[key] ?? ''])))
-      setLoadedId(id); setDirty(false); setConsent(false); setError(''); setNotice('')
+      const draft = sessionDrafts().get(id)
+      setForm(draft ?? listingForm(data))
+      setLoadedId(id); setDirty(Boolean(draft)); setConsent(false); setError(''); setNotice('')
     }).catch(() => { if (!controller.signal.aborted) setError('unavailable') })
     return () => controller.abort()
   }, [id, retry])
-  const update = key => event => { setForm(current => ({ ...current, [key]: event.target.value })); setDirty(true); setConsent(false); setNotice('') }
+  useEffect(() => {
+    if (!dirty) return
+    const warn = event => { event.preventDefault(); event.returnValue = true }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+  const update = key => event => {
+    const next = { ...form, [key]: event.target.value }
+    sessionDrafts().set(draftKey, next)
+    setForm(next); setDirty(true); setConsent(false); setNotice('')
+  }
   async function action(operation) {
     if (busy) return
     setBusy(true); setError(''); setNotice('')
@@ -42,6 +65,7 @@ export default function ListingEditor() {
     event.preventDefault()
     action(async () => {
       const { data } = await apiFetch(id ? `/listings/mine/${id}` : '/listings', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(form) })
+      sessionDrafts().delete(draftKey)
       setItem(data); setDirty(false); setConsent(false); setNotice('saved')
       if (!id) navigate(`/marketplace/mine/${data.id}`, { replace: true })
     })
@@ -91,7 +115,13 @@ export default function ListingEditor() {
         </div>
       </fieldset>
       {item?.status === 'PUBLISHED' && <p className="text-sm text-muted">{t('withdrawHint')}</p>}
-      <div><button className={marketPrimary} disabled={busy}>{t(busy ? 'saving' : id ? 'saveChanges' : 'saveDraft')}</button></div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button className={marketPrimary} disabled={busy}>{t(busy ? 'saving' : id ? 'saveChanges' : 'saveDraft')}</button>
+        {dirty && <button type="button" className={marketButton} disabled={busy} onClick={() => {
+          sessionDrafts().delete(draftKey); setForm(item ? listingForm(item) : blank); setDirty(false)
+        }}>{t('discardChanges')}</button>}
+      </div>
+      {dirty && <p className="text-sm text-muted">{t('unsavedDraft')}</p>}
     </form>
     {!item ? <p className="text-sm text-muted mt-8">{t('saveFirst')}</p> : <>
       <section className="border-t border-line mt-10 pt-7">
@@ -123,7 +153,9 @@ export default function ListingEditor() {
           <button className={marketButton} disabled={busy} onClick={() => status('DRAFT')}>{t('withdraw')}</button>
         </div>}
         <div className="pt-5"><button className={`${marketButton} text-rose-700 dark:text-rose-300`} disabled={busy} onClick={() => {
-          if (window.confirm(t('deleteConfirm'))) action(async () => { await apiFetch(`/listings/mine/${id}`, { method: 'DELETE' }); navigate('/marketplace/mine') })
+          if (window.confirm(t('deleteConfirm'))) action(async () => {
+            await apiFetch(`/listings/mine/${id}`, { method: 'DELETE' }); sessionDrafts().delete(draftKey); navigate('/marketplace/mine')
+          })
         }}>{t('remove')}</button></div>
       </section>
     </>}

@@ -17,7 +17,7 @@ function CustomTooltip({ active, payload, label, unit }) {
   )
 }
 
-export default function WeightChart({ petId }) {
+export default function WeightChart({ petId, revision }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [data, setData] = useState([])
@@ -48,7 +48,7 @@ export default function WeightChart({ petId }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [petId, range, language])
+  }, [petId, range, language, revision])
 
   const ranges = [
     { label: 'range14', days: 14 },

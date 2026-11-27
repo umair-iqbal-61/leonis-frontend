@@ -29,7 +29,9 @@ export default function PetDetail() {
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [activeTab, setActiveTab] = useState('Overview')
+  const [weightRevision, setWeightRevision] = useState(0)
   const avatarRef = useRef()
+  const refreshWeightChart = () => setWeightRevision(value => value + 1)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -51,7 +53,7 @@ export default function PetDetail() {
       const { data } = await apiFetch(`/pets/${id}/avatar`, { method: 'POST', body })
       setPet(current => ({ ...current, avatarUrl: data.avatarUrl }))
     } catch (error) {
-      setError(error.message)
+      setError(error.code === 'INVALID_PET_IMAGE' ? t('invalidPetImage') : error.message)
     } finally {
       setUploading(false)
       if (avatarRef.current) avatarRef.current.value = ''
@@ -98,7 +100,7 @@ export default function PetDetail() {
               text-[24px] shadow-[0_2px_10px_#00000010] max-md:w-7.5 max-md:h-7.5 max-md:bottom-[5px] max-md:end-[5px]
               max-md:text-[20px]" aria-hidden="true">+</span>
             </button>
-            <input ref={avatarRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label={t('changePhoto')} onChange={handleAvatarUpload} />
+            <input ref={avatarRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label={t('changePhoto')} onChange={handleAvatarUpload} />
             <div className="mt-6 [&>p:first-child]:capitalize [&_h1]:text-[34px] [&_h1]:font-[650] [&_h1]:tracking-[-1px]
               [&_h1]:leading-[1.2] [&_h1]:wrap-anywhere [&>p:last-child:not(:first-child)]:text-muted
               [&>p:last-child:not(:first-child)]:mt-2 [&>p:last-child:not(:first-child)]:text-[15px]
@@ -165,10 +167,10 @@ export default function PetDetail() {
           <div className="flex flex-col gap-6">
             <MealLog petId={id} />
             <hr className="border-gray-100 dark:border-gray-800" />
-            <WeightLog petId={id} />
+            <WeightLog key={id} petId={id} onChange={refreshWeightChart} />
             <hr className="border-gray-100 dark:border-gray-800" />
             <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
-              <WeightChart petId={id} petName={pet.name} />
+              <WeightChart petId={id} revision={weightRevision} />
             </Suspense>
             <hr className="border-gray-100 dark:border-gray-800" />
             <VetVisits petId={id} />
@@ -179,10 +181,10 @@ export default function PetDetail() {
           </div>
         )}
         {activeTab === 'Meals' && <MealLog petId={id} />}
-        {activeTab === 'Weight' && <WeightLog petId={id} />}
+        {activeTab === 'Weight' && <WeightLog key={id} petId={id} onChange={refreshWeightChart} />}
         {activeTab === 'Chart' && (
           <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
-              <WeightChart petId={id} petName={pet.name} />
+              <WeightChart petId={id} revision={weightRevision} />
             </Suspense>
         )}
         {activeTab === 'Vet Visits' && <VetVisits petId={id} />}

@@ -64,6 +64,7 @@ export default function VetVisits({ petId }) {
   }
 
   const handleDelete = async (id) => {
+    if (!window.confirm(t('confirmRecordDelete'))) return
     try {
       await apiFetch(`/pets/${petId}/vetvisits/${id}`, {
         method: 'DELETE'

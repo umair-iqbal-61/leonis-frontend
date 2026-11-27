@@ -28,6 +28,8 @@ import BarnList from './pages/barns/BarnList'
 import BarnDetail from './pages/barns/BarnDetail'
 import WorkspaceProvider from './components/WorkspaceProvider'
 import WorkspaceGate from './components/WorkspaceGate'
+import NotFound from './pages/NotFound'
+import PublicLayout from './components/PublicLayout'
 import { useLanguage } from './hooks/useLanguage'
 import { recordText } from './lib/recordLanguage'
 
@@ -106,7 +108,8 @@ export default function App() {
         <Route path="/pets/add" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><WorkspaceGate required="PETS"><AddPet key="add-pet" workspace="PETS" /></WorkspaceGate></Dashboard></ProtectedRoute>} />
         <Route path="/pets/:id" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><PetDetail /></Dashboard></ProtectedRoute>} />
         <Route path="/pets/:id/edit" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><EditPet /></Dashboard></ProtectedRoute>} />
-        <Route path="*" element={<Navigate to={session ? "/dashboard" : "/login"} />} />
+        <Route path="*" element={session ? <Dashboard setSession={setSession}><NotFound home="/dashboard" /></Dashboard>
+          : <PublicLayout><NotFound home="/" /></PublicLayout>} />
       </Routes></Suspense>
     </BrowserRouter></WorkspaceProvider>
   )

@@ -64,7 +64,7 @@ export default function PhotoGallery({ petId }) {
 
       fetchPhotos()
     } catch (error) {
-      setError(error.message)
+      setError(error.code === 'INVALID_PET_IMAGE' ? t('invalidPetImage') : error.message)
     } finally {
       setUploading(false)
       fileRef.current.value = ''
@@ -95,7 +95,7 @@ export default function PhotoGallery({ petId }) {
           {t(uploading ? 'uploading' : 'addPhoto')}
         </button>
       </div>
-      <input ref={fileRef} type="file" accept="image/*" capture="environment"
+      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment"
         className="sr-only" tabIndex={-1} aria-label={t('addPhoto')} onChange={handleUpload} />
       {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
       {loading ? <p role="status" className="text-muted py-12 text-center">{t('load')}</p> : photos.length === 0 ? (

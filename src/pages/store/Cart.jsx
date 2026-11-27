@@ -9,8 +9,16 @@ export default function Cart({ session }) {
   const t = key => storeText(language, key)
   const key = JSON.stringify(cart.items)
   const [loaded, setLoaded] = useState(null), [review, setReview] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [consent, setConsent] = useState(false)
+  const [checkout, setCheckout] = useState('loading'), [retrySettings, setRetrySettings] = useState(0)
   const [address, setAddress] = useState({ recipientName: '', phone: '', address: '', city: '', province: 'Punjab', postalCode: '' })
   const requestId = useRef(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    apiFetch('/store/settings', { signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setCheckout(data.checkoutEnabled ? 'open' : 'closed') })
+      .catch(() => { if (!controller.signal.aborted) setCheckout('error') })
+    return () => controller.abort()
+  }, [retrySettings])
   useEffect(() => {
     const controller = new AbortController()
     const items = JSON.parse(key)
@@ -23,7 +31,7 @@ export default function Cart({ session }) {
   const quote = review?.key === key ? review.data : null
   async function submit(event) {
     event.preventDefault()
-    if (busy) return
+    if (busy || checkout !== 'open') return
     setBusy(true); setError('')
     try {
       if (!quote) {
@@ -40,6 +48,7 @@ export default function Cart({ session }) {
       }
     } catch (error) {
       const code = storeError(error); setError(code)
+      if (code === 'CHECKOUT_CLOSED') setCheckout('closed')
       if (['QUOTE_CHANGED', 'STOCK_CHANGED', 'CHECKOUT_CLOSED'].includes(code)) { setReview(null); setConsent(false) }
     } finally { setBusy(false) }
   }
@@ -56,7 +65,12 @@ export default function Cart({ session }) {
         </div>
       </div>
     </li>)}</ul>}
-    {!session ? <Link className={storePrimary} to="/login">{storeText(language, 'checkout')} · {language === 'ur' ? 'لاگ ان کریں' : 'Log in'}</Link> : <form onSubmit={submit} className="border-t border-line pt-7 grid gap-5">
+    {checkout === 'loading' ? <p role="status">{t('loading')}</p>
+      : checkout === 'closed' ? <p role="status">{t('closed')}</p>
+        : checkout === 'error' ? <div role="alert"><p>{t('failed')}</p><button type="button" className={storeButton}
+          onClick={() => { setCheckout('loading'); setRetrySettings(value => value + 1) }}>{t('reload')}</button></div>
+          : !session ? <Link className={storePrimary} to="/login" state={{ returnTo: '/store/cart' }}>{storeText(language, 'checkout')} · {language === 'ur' ? 'لاگ ان کریں' : 'Log in'}</Link>
+            : <form onSubmit={submit} className="border-t border-line pt-7 grid gap-5">
       <h2 className="text-xl font-semibold">{t('checkout')}</h2><p className="text-muted text-sm">{t('country')}</p>
       <fieldset disabled={busy} className="grid sm:grid-cols-2 gap-5 min-w-0">
         {['recipientName', 'phone', 'city', 'postalCode'].map(field => <div key={field} className="min-w-0"><label className="grid gap-2 text-sm">{t(field)}<input className={storeInput} aria-describedby={field === 'phone' ? 'checkout-phone-hint' : undefined} required={field !== 'postalCode'} type={field === 'phone' ? 'tel' : 'text'} maxLength={field === 'postalCode' ? 5 : field === 'phone' ? 40 : 100} pattern={field === 'postalCode' ? '[0-9]{5}' : undefined} dir={['phone', 'postalCode'].includes(field) ? 'ltr' : undefined} autoComplete={{ recipientName: 'name', phone: 'tel', city: 'address-level2', postalCode: 'postal-code' }[field]} value={address[field]} onChange={event => setAddress(current => ({ ...current, [field]: event.target.value }))} /></label>{field === 'phone' && <p id="checkout-phone-hint" className="text-xs text-muted mt-2">{t('phoneHint')}</p>}</div>)}

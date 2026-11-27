@@ -16,7 +16,7 @@ export default function EditPet() {
   const [error, setError] = useState('')
   const [form, setForm] = useState({
     name: '', species: 'dog', breed: '',
-    age: '', weight: '', gender: 'male', notes: ''
+    age: '', weight: '', gender: '', notes: ''
   })
 
   useEffect(() => {

@@ -14,7 +14,7 @@ export default function AddPet({ workspace = 'PETS' }) {
   const [error, setError] = useState('')
   const [form, setForm] = useState({
     name: '', species: workspace === 'LIVESTOCK' ? 'dairy-cattle' : 'dog', breed: '',
-    age: '', weight: '', gender: 'male', notes: ''
+    age: '', weight: '', gender: '', notes: ''
   })
 
   const handleSubmit = async (e) => {

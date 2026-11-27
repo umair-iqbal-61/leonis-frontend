@@ -3,6 +3,7 @@ export const marketButton = 'inline-flex min-h-11 items-center justify-center ga
 export const marketPrimary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-sm font-semibold bg-action text-white hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
 export const marketInput = 'w-full min-w-0 min-h-12 rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink'
 const en = {
+  discardChanges: 'Discard changes', unsavedDraft: 'Unsaved changes stay in this tab until you refresh or close it.',
   marketplace: 'Marketplace', myListings: 'My listings', newListing: 'Create listing', animals: 'My animals',
   browseIntro: 'Find animals and contact sellers directly.', allSpecies: 'All species', location: 'City or area',
   filter: 'Apply filters', noListings: 'No listings found', noListingsHint: 'Try another species or location.',
@@ -29,6 +30,7 @@ const en = {
   unknown: 'Not specified', photoUnavailable: 'Photo unavailable', noPhoto: 'No listing photos yet', manage: 'Manage listing',
 }
 const ur = {
+  discardChanges: 'تبدیلیاں رد کریں', unsavedDraft: 'صفحہ تازہ کرنے یا ٹیب بند کرنے تک غیر محفوظ تبدیلیاں اسی ٹیب میں رہتی ہیں۔',
   marketplace: 'جانوروں کی مارکیٹ', myListings: 'میرے اشتہارات', newListing: 'اشتہار بنائیں', animals: 'میرے جانور',
   browseIntro: 'جانور تلاش کریں اور فروخت کنندہ سے براہ راست رابطہ کریں۔', allSpecies: 'تمام اقسام', location: 'شہر یا علاقہ',
   filter: 'فلٹر لگائیں', noListings: 'کوئی اشتہار نہیں ملا', noListingsHint: 'دوسری قسم یا علاقہ تلاش کریں۔',

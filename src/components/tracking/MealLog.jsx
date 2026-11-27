@@ -66,6 +66,7 @@ export default function MealLog({ petId }) {
   }
 
   const handleDelete = async (id) => {
+    if (!window.confirm(t('confirmRecordDelete'))) return
     try {
       await apiFetch(`/pets/${petId}/meals/${id}`, {
         method: "DELETE"
