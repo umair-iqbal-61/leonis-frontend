@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { useState } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import PetList from './pages/pets/PetList'
@@ -29,11 +29,42 @@ import BarnDetail from './pages/barns/BarnDetail'
 import WorkspaceProvider from './components/WorkspaceProvider'
 import WorkspaceGate from './components/WorkspaceGate'
 import Workspaces from './pages/Workspaces'
+import { useLanguage } from './hooks/useLanguage'
+import { recordText } from './lib/recordLanguage'
+
+const AccountRecovery = lazy(() => import('./pages/AccountRecovery'))
+const AccountEmail = lazy(() => import('./pages/AccountEmail'))
+
+function AccountLoading() {
+  const { language } = useLanguage()
+  return <p role="status" className="mx-auto max-w-115 px-6 py-12 text-muted">{recordText(language, 'load')}</p>
+}
+
+function AuthRedirect() {
+  const { state } = useLocation()
+  const path = state?.returnTo
+  const allowed = typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') &&
+    !path.includes('\\') && !/^\/(?:login|signup)(?:[/?#]|$)/i.test(path)
+  return <Navigate to={allowed ? path : '/dashboard'} replace />
+}
 
 export default function App() {
   useReminders()
 
   const [session, setSession] = useState(() => !!localStorage.getItem('token'))
+  useEffect(() => {
+    function syncSession(event) {
+      if (event.type !== 'storage' || event.key === 'token' || event.key === null) {
+        setSession(localStorage.getItem('token'))
+      }
+    }
+    window.addEventListener('leonis-session-ended', syncSession)
+    window.addEventListener('storage', syncSession)
+    return () => {
+      window.removeEventListener('leonis-session-ended', syncSession)
+      window.removeEventListener('storage', syncSession)
+    }
+  }, [])
   const store = (content, protectedRoute = false, admin = false) => {
     const view = <StoreLayout session={session} setSession={setSession}>{admin ? <StoreAdminLayout>{content}</StoreAdminLayout> : content}</StoreLayout>
     return protectedRoute ? <ProtectedRoute session={session}>{view}</ProtectedRoute> : view
@@ -41,10 +72,14 @@ export default function App() {
 
   return (
     <WorkspaceProvider session={session}><BrowserRouter>
-      <Routes>
+      <Suspense fallback={<AccountLoading />}><Routes>
         <Route path="/" element={!session ? <Landing /> : <Navigate to="/dashboard" />} />
-        <Route path="/login" element={!session ? <Login setSession={setSession} /> : <Navigate to="/dashboard" />} />
-        <Route path="/signup" element={!session ? <Signup setSession={setSession} /> : <Navigate to="/dashboard" />} />
+        <Route path="/login" element={!session ? <Login setSession={setSession} /> : <AuthRedirect />} />
+        <Route path="/signup" element={!session ? <Signup setSession={setSession} /> : <AuthRedirect />} />
+        <Route path="/verify-email" element={<AccountRecovery key="verify" mode="verify" />} />
+        <Route path="/forgot-password" element={<AccountRecovery key="forgot" mode="forgot" />} />
+        <Route path="/reset-password" element={<AccountRecovery key="reset" mode="reset" />} />
+        <Route path="/account/email" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><AccountEmail /></Dashboard></ProtectedRoute>} />
         <Route path="/workspaces" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><Workspaces /></Dashboard></ProtectedRoute>} />
         <Route path="/pets" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><WorkspaceGate required="PETS"><PetList workspace="PETS" /></WorkspaceGate></Dashboard></ProtectedRoute>} />
         <Route path="/livestock" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><WorkspaceGate required="LIVESTOCK"><PetList workspace="LIVESTOCK" /></WorkspaceGate></Dashboard></ProtectedRoute>} />
@@ -72,7 +107,7 @@ export default function App() {
         <Route path="/pets/:id" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><PetDetail /></Dashboard></ProtectedRoute>} />
         <Route path="/pets/:id/edit" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><EditPet /></Dashboard></ProtectedRoute>} />
         <Route path="*" element={<Navigate to={session ? "/dashboard" : "/login"} />} />
-      </Routes>
+      </Routes></Suspense>
     </BrowserRouter></WorkspaceProvider>
   )
 }

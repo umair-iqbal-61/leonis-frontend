@@ -1,21 +1,26 @@
 import PublicLayout from '../components/PublicLayout'
+import PasswordField from '../components/PasswordField'
 import { useLanguage } from '../hooks/useLanguage'
 import { recordText } from '../lib/recordLanguage'
 import { useState } from 'react'
 import { apiFetch } from '../lib/api'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { emailError, emailText } from '../lib/accountEmail'
 
 export default function Login({ setSession }) {
+  const { state } = useLocation()
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [unverified, setUnverified] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const handleLogin = async (e) => {
     e.preventDefault()
     setError('')
+    setUnverified(false)
     try {
       setLoading(true)
       const { token } = await apiFetch('/auth/login', {
@@ -30,7 +35,8 @@ export default function Login({ setSession }) {
       setSession(token)
       setLoading(false)
     } catch (error) {
-      setError(error.message)
+      setUnverified(error.code === 'EMAIL_NOT_VERIFIED')
+      setError(emailError(language, error.code))
       setLoading(false)
     }
   }
@@ -58,10 +64,9 @@ export default function Login({ setSession }) {
             <input type="text" name="username" autoComplete="username" value={username}
               onChange={event => setUsername(event.target.value)} required />
           </label>
-          <label>{t('password')}
-            <input type="password" name="password" autoComplete="current-password" value={password}
-              onChange={event => setPassword(event.target.value)} required />
-          </label>
+          <PasswordField value={password} onChange={event => setPassword(event.target.value)} autoComplete="current-password" />
+          <Link className="min-h-11 inline-flex items-center text-accent underline" to="/forgot-password" state={state}>{emailText(language, 'forgotTitle')}</Link>
+          {unverified && <Link className="min-h-11 inline-flex items-center text-accent underline" to="/verify-email" state={{ ...state, username }}>{emailText(language, 'resend')}</Link>}
 
           <button type="submit" disabled={loading} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
@@ -69,7 +74,7 @@ export default function Login({ setSession }) {
               dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
               disabled:cursor-wait disabled:transform-none">{t(loading ? 'pleaseWait' : 'login')}</button>
         </form>
-        <p className="mt-7 text-muted text-[14px] [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-11 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-[3px]">{t('noAccount')} <Link to="/signup">{t('createAccount')}</Link></p>
+        <p className="mt-7 text-muted text-[14px] [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-11 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-[3px]">{t('noAccount')} <Link to="/signup" state={state}>{t('createAccount')}</Link></p>
       </div>
     </PublicLayout>
   )

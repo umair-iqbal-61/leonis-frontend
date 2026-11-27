@@ -7,6 +7,7 @@ import { storeText } from '../lib/store'
 import { barnText } from '../lib/barn'
 import WorkspaceSwitcher from './WorkspaceSwitcher'
 import { useWorkspace } from '../hooks/useWorkspace'
+import { emailText } from '../lib/accountEmail'
 
 export default function AppHeader({ home = '/', children }) {
   const { language, setLanguage } = useLanguage()
@@ -39,6 +40,7 @@ export default function AppHeader({ home = '/', children }) {
       <div className="max-w-300 mx-auto flex flex-wrap gap-x-4 md:gap-x-6 px-4 md:px-6 text-sm border-t border-line">
         {home !== '/' && <WorkspaceSwitcher />}
         {home !== '/' && activeWorkspace === 'LIVESTOCK' && <Link className="min-h-11 inline-flex items-center text-muted hover:text-accent" to="/barns">{barnText(language, 'barns')}</Link>}
+        {home !== '/' && <Link className="min-h-11 inline-flex items-center text-muted hover:text-accent" to="/account/email">{emailText(language, 'settingsTitle')}</Link>}
         <Link className="min-h-11 inline-flex items-center text-muted hover:text-accent" to="/marketplace">{marketText(language, 'marketplace')}</Link>
         <Link className="min-h-11 inline-flex items-center text-muted hover:text-accent" to="/store">{storeText(language, 'store')}</Link>
       </div>
