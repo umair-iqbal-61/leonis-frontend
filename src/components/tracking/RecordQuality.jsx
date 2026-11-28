@@ -54,7 +54,12 @@ export default function RecordQuality({ petId, petName, language }) {
             <p className="text-xs text-gray-600 dark:text-gray-300">
               {[t(item.dimension), t(item.severity), t(item.status.toLowerCase()), !item.active && t('inactive')].filter(Boolean).join(' · ')}
             </p>
-            <p className="wrap-anywhere">{t(item.explanationKey, item.parameters)}</p>
+            <p className="wrap-anywhere">{t(item.explanationKey, {
+              ...item.parameters,
+              ...(item.ruleId === 'vaccinationHistoryMissing' && {
+                missing: new Intl.ListFormat(language).format(item.parameters.missing.map(key => t(key))),
+              }),
+            })}</p>
             {item.source && (
               <p className="text-xs">
                 <a className="text-violet-700 underline dark:text-violet-300" href={item.source.url}>{item.source.title}</a>
@@ -68,7 +73,7 @@ export default function RecordQuality({ petId, petName, language }) {
                     <dl className="space-y-1">
                       {record.fields.map(field => (
                         <div key={field} className="flex flex-wrap gap-1">
-                          <dt>{t(field)}</dt><dd className="wrap-anywhere"><bdi>{t(record.values[field] ?? 'missing')}</bdi></dd>
+                          <dt>{t(field)}</dt><dd className="wrap-anywhere"><bdi>{t(['dateGiven', 'nextDue'].includes(field) ? record.values[field]?.slice(0, 10) ?? 'missing' : record.values[field] ?? 'missing')}</bdi></dd>
                         </div>
                       ))}
                     </dl>

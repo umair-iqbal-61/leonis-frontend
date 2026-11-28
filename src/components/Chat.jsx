@@ -86,16 +86,18 @@ export default function Chat({ pet }) {
       </div>
       <form onSubmit={submit} className="[&_input]:block [&_input]:w-full [&_input]:min-w-0 [&_input]:min-h-12 [&_input]:py-[11px] [&_input]:px-[13px]
               [&_input]:text-ink [&_input]:bg-canvas [&_input]:border [&_input]:border-line [&_input]:rounded-xl
-              [&_input]:[font-family:inherit] [&_input]:text-[16px] [&_input]:font-normal [&_input]:leading-[1.5] flex
-              gap-2.5 pt-4 border-t border-line [&_input]:flex-1 max-md:gap-2 max-md:[&>button[type='submit']]:px-3">
-        <label htmlFor="chat-input" className="sr-only">{t('chatInput')}</label>
-        <input id="chat-input" value={input} onChange={event => setInput(event.target.value)}
-          placeholder={t('chatPrompt', { name: pet.name })} disabled={loading} autoComplete="off" />
-        <button type="submit" disabled={loading || !input.trim()} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
+              [&_input]:[font-family:inherit] [&_input]:text-[16px] [&_input]:font-normal [&_input]:leading-[1.5]
+              grid gap-2 pt-4 border-t border-line">
+        <label htmlFor="chat-input" className="text-sm font-medium">{t('chatInput')}</label>
+        <div className="flex gap-2.5 max-md:gap-2">
+          <input id="chat-input" className="flex-1" value={input} onChange={event => setInput(event.target.value)}
+            placeholder={t('chatPrompt', { name: pet.name })} disabled={loading} autoComplete="off" />
+          <button type="submit" disabled={loading || !input.trim()} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px] max-md:px-3
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
               dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
               disabled:cursor-wait disabled:transform-none">{t('send')}</button>
+        </div>
       </form>
     </section>
   )

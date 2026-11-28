@@ -42,6 +42,7 @@ export default function AppHeader({ home = '/', children }) {
       <div className="max-w-300 mx-auto flex flex-wrap gap-x-4 md:gap-x-6 px-4 md:px-6 text-sm border-t border-line">
         {home !== '/' && <WorkspaceSwitcher />}
         {home !== '/' && activeWorkspace === 'LIVESTOCK' && <Link className="min-h-11 inline-flex items-center text-muted hover:text-accent" to="/barns">{barnText(language, 'barns')}</Link>}
+        {home !== '/' && <NavLink className={({ isActive }) => `min-h-11 inline-flex items-center hover:text-accent ${isActive ? 'font-semibold text-accent' : 'text-muted'}`} to="/reminders">{t('Reminders')}</NavLink>}
         {home !== '/' && <NavLink className={({ isActive }) => `min-h-11 inline-flex items-center hover:text-accent ${isActive ? 'font-semibold text-accent' : 'text-muted'}`} to="/settings">{settingsText(language, 'title')}</NavLink>}
         <Link className="min-h-11 inline-flex items-center text-muted hover:text-accent" to="/marketplace">{marketText(language, 'marketplace')}</Link>
         <Link className="min-h-11 inline-flex items-center text-muted hover:text-accent" to="/store">{storeText(language, 'store')}</Link>

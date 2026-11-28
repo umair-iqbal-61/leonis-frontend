@@ -1,3 +1,4 @@
+import { formatWeight } from '../../lib/weight'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
@@ -10,6 +11,7 @@ import RecordQuality from '../../components/tracking/RecordQuality'
 import MealLog from '../../components/tracking/MealLog'
 import WeightLog from '../../components/tracking/WeightLog'
 import VetVisits from '../../components/tracking/VetVisits'
+import VaccinationRecords from '../../components/tracking/VaccinationRecords'
 import Reminders from '../../components/tracking/Reminders'
 import PhotoGallery from '../../components/tracking/PhotoGallery'
 
@@ -17,7 +19,7 @@ const Chat = lazy(() => import('../../components/Chat'))
 const WeightChart = lazy(() => import('../../components/tracking/WeightChart'))
 
 const speciesEmoji = { dog: '🐶', cat: '🐱', bird: '🐦', fish: '🐟', rabbit: '🐰', 'dairy-cattle': '🐄', other: '🐾' }
-const tabs = ['Overview', 'quality', 'Meals', 'Weight', 'Chart', 'Vet Visits', 'Reminders', 'Photos', 'AI Chat', 'guide']
+const tabs = ['Overview', 'quality', 'Meals', 'Weight', 'Chart', 'Vet Visits', 'vaccinations', 'Reminders', 'Photos', 'AI Chat', 'guide']
 
 export default function PetDetail() {
   const { id } = useParams()
@@ -60,6 +62,20 @@ export default function PetDetail() {
     }
   }
 
+  async function handleAvatarRemoval() {
+    if (!window.confirm(t('confirmAvatarRemoval'))) return
+    setUploading(true)
+    setError('')
+    try {
+      await apiFetch(`/pets/${id}/avatar`, { method: 'DELETE' })
+      setPet(current => ({ ...current, avatarUrl: null }))
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setUploading(false)
+    }
+  }
+
   async function handleDelete() {
     if (!window.confirm(t('confirmDeleteAnimal', { name: pet.name }))) return
     try {
@@ -74,10 +90,10 @@ export default function PetDetail() {
   if (!pet) return <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error || t('error')}</p>
 
   const visibleTabs = pet.species === 'dairy-cattle' ? [...tabs, 'dairy'] : tabs
-  const recordTab = ['quality', 'guide', 'dairy'].includes(activeTab)
+  const recordTab = ['quality', 'guide', 'dairy', 'vaccinations'].includes(activeTab)
   const details = [
     { label: 'age', value: pet.age != null ? t('yearsOld', { value: pet.age }) : t('missing') },
-    { label: 'weight', value: pet.weight != null ? `${pet.weight} ${t('kg')}` : t('missing') },
+    { label: 'weight', value: pet.weight != null ? `${formatWeight(pet.weight, language)} ${t('kg')}` : t('missing') },
     { label: 'gender', value: pet.gender ? t(pet.gender) : t('missing') },
   ]
 
@@ -110,6 +126,8 @@ export default function PetDetail() {
               {pet.breed && <p>{pet.breed}</p>}
             </div>
           </div>
+          {pet.avatarUrl && <button type="button" className="mt-2 min-h-11 rounded-control px-2 text-sm text-muted hover:bg-surface hover:text-ink"
+            disabled={uploading} onClick={handleAvatarRemoval}>{t('removeAvatar')}</button>}
           {uploading && <p role="status" className="text-muted text-[14px] mt-2.5">{t('saving')}</p>}
           <dl className="[&_dt]:text-[12px] [&_dt]:text-muted grid grid-cols-3 gap-3 py-6 mt-6 border-y border-line [&_dd]:mt-1.5
               [&_dd]:text-[14px] [&_dd]:font-semibold [&_dd]:wrap-anywhere max-md:mt-5 max-md:py-5">
@@ -161,34 +179,35 @@ export default function PetDetail() {
                 {activeTab === 'guide' && <SpeciesGuide key={id} pet={pet} language={language} />}
                 {activeTab === 'quality' && <RecordQuality key={id} petId={id} petName={pet.name} language={language} />}
                 {activeTab === 'dairy' && <DairyRecords key={id} petId={id} language={language} />}
+                {activeTab === 'vaccinations' && <VaccinationRecords key={id} petId={id} language={language} />}
               </div>
             )}
         {activeTab === 'Overview' && (
           <div className="flex flex-col gap-6">
-            <MealLog petId={id} />
+            <MealLog key={`meals-${id}`} petId={id} />
             <hr className="border-gray-100 dark:border-gray-800" />
-            <WeightLog key={id} petId={id} onChange={refreshWeightChart} />
+            <WeightLog key={`weight-${id}`} petId={id} onChange={refreshWeightChart} />
             <hr className="border-gray-100 dark:border-gray-800" />
             <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
               <WeightChart petId={id} revision={weightRevision} />
             </Suspense>
             <hr className="border-gray-100 dark:border-gray-800" />
-            <VetVisits petId={id} />
+            <VetVisits key={`visits-${id}`} petId={id} />
             <hr className="border-gray-100 dark:border-gray-800" />
-            <Reminders petId={id} />
+            <Reminders key={`reminders-${id}`} petId={id} />
             <hr className="border-gray-100 dark:border-gray-800" />
             <PhotoGallery petId={id} />
           </div>
         )}
-        {activeTab === 'Meals' && <MealLog petId={id} />}
+        {activeTab === 'Meals' && <MealLog key={id} petId={id} />}
         {activeTab === 'Weight' && <WeightLog key={id} petId={id} onChange={refreshWeightChart} />}
         {activeTab === 'Chart' && (
           <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
               <WeightChart petId={id} revision={weightRevision} />
             </Suspense>
         )}
-        {activeTab === 'Vet Visits' && <VetVisits petId={id} />}
-        {activeTab === 'Reminders' && <Reminders petId={id} />}
+        {activeTab === 'Vet Visits' && <VetVisits key={id} petId={id} />}
+        {activeTab === 'Reminders' && <Reminders key={id} petId={id} />}
         {activeTab === 'AI Chat' && (
           <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
             <Chat key={id} pet={pet} />

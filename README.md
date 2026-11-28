@@ -1,6 +1,6 @@
-# Leonis — AI Pet Care App
+# Leonis Frontend
 
-Leonis (formerly PawPal) is a full-stack SaaS application that helps pet owners track their pet's health, log daily activities, set reminders, and get personalized AI-powered advice — all in one place.
+Leonis (formerly PawPal) helps pet and dairy-cattle owners track animal records, review data-quality findings, export reports, and ask a record-aware assistant for general care guidance. The frontend also provides a barn dashboard, animal listings, and a supplies store.
 
 **Live app:** [pawpal.umairiqbal.tech](https://pawpal.umairiqbal.tech)
 **Backend repo:** [leonis-backend](https://github.com/umair-iqbal-61/leonis-backend)
@@ -28,6 +28,8 @@ Leonis (formerly PawPal) is a full-stack SaaS application that helps pet owners 
 - **Multi-pet support** — Manage unlimited pets from one account
 - **Dark mode** — Full dark mode support across every screen
 - **Responsive** — Works on mobile, tablet, and desktop
+- **Record quality** — Review explained findings and print English or Urdu quality reports
+- **Dairy records** — Track milk yield, breeding, and calving within the Livestock workspace
 
 ---
 
@@ -68,11 +70,10 @@ src/
 │   ├── Login.jsx
 │   ├── Signup.jsx
 │   ├── Dashboard.jsx
-│   └── pets/
-│       ├── PetList.jsx
-│       ├── PetDetail.jsx
-│       ├── AddPet.jsx
-│       └── EditPet.jsx
+│   ├── pets/            # Shared animal screens for Pets and Livestock
+│   ├── barns/           # Cattle assignment, ledger and reports
+│   ├── marketplace/     # Public browsing and seller listing management
+│   └── store/           # Catalogue, cart, orders and administration
 ```
 
 This repo is the frontend only. All data lives behind the [leonis-backend](https://github.com/umair-iqbal-61/leonis-backend) REST API — nothing talks to a database or Cloudinary directly from the browser.
@@ -81,7 +82,7 @@ This repo is the frontend only. All data lives behind the [leonis-backend](https
 
 ## Local Development
 
-**Prerequisites:** Node.js 24, Git, a running instance of [leonis-backend](https://github.com/umair-iqbal-61/leonis-backend) (local or deployed)
+**Prerequisites:** Node.js 24, Git, and a running [Leonis backend](https://github.com/umair-iqbal-61/leonis-backend/tree/version-two) on port 7461 with a dedicated development database.
 
 ```bash
 git clone https://github.com/umair-iqbal-61/leonis-frontend.git
@@ -108,8 +109,12 @@ npm run lint
 VITE_API_URL=http://localhost:7461/api npm run build
 ```
 
+For a browser smoke test, open `http://localhost:5173/signup`, create a disposable
+Pets account, add a pet, log a weight, and reload the profile to verify persistence.
+Use the `localhost` origin for CORS. The frontend has no automated test script.
+
 For the existing Vercel/Render hosting, see the backend's
-[v2 release guide](../leonis-backend/docs/deploy-v2.md). It includes Node 24,
+[v2 release guide](https://github.com/umair-iqbal-61/leonis-backend/blob/version-two/docs/deploy-v2.md). It includes Node 24,
 the production API base, migration ordering and checks before publication.
 
 ---

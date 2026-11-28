@@ -54,7 +54,7 @@ export default function EditPet() {
           ...form,
           gender: form.gender || null,
           age: form.age === '' ? null : Number(form.age),
-          weight: form.weight === '' ? null : Number(form.weight),
+          weight: form.weight === '' ? null : form.weight,
         })
       })
 

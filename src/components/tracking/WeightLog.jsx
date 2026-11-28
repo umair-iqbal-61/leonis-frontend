@@ -1,3 +1,4 @@
+import { formatWeight } from '../../lib/weight'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
 import { useEffect, useState } from 'react'
@@ -67,7 +68,7 @@ export default function WeightLog({ petId, onChange }) {
       onChange()
       await fetchLogs()
     } catch (error) {
-      setError(error.code === 'INVALID_WEIGHT' ? t('invalidWeight') : error.message)
+      setError(error.message)
     } finally {
       setAdding(false)
     }
@@ -177,7 +178,7 @@ export default function WeightLog({ petId, onChange }) {
             <div key={log.id}
               className="flex items-start justify-between gap-3 py-4.5 px-0 bg-transparent border-b border-line [&>div]:min-w-0 [&>div]:wrap-anywhere [&_p]:min-w-0 [&_p]:wrap-anywhere">
               <div>
-                <p className="text-sm font-medium text-ink">{log.weight} kg</p>
+                <p className="text-sm font-medium text-ink"><bdi>{formatWeight(log.weight, language)} {t('kg')}</bdi></p>
                 <p className="text-xs text-muted">
                   {new Date(log.createdAt).toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-GB', { dateStyle: 'medium' })}
                 </p>

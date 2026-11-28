@@ -4,8 +4,17 @@ import { Link } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
 import { useLanguage } from '../../hooks/useLanguage'
 import { barnText, barnError, barnMoney, barnToday, barnInput, barnButton, barnPrimary } from '../../lib/barn'
+
+const animalFields = ['operatingIncome', 'operatingExpenses', 'operatingMargin']
+
 function Content({ data, language, print = false }) {
   const t = (key, params) => barnText(language, key, params)
+  const animalName = item => <>
+    {!print && item.petId != null
+      ? <Link className="text-accent underline" to={`/pets/${item.petId}`}><bdi>{item.name}</bdi></Link>
+      : <bdi>{item.name}</bdi>}
+    {item.petId == null && <span className="block text-xs text-muted">{t('deleted')}</span>}
+  </>
   const figures = (object, fields) => <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5 py-5 border-y border-line print:grid-cols-3">{fields.map(([field, label]) => <div key={field} className="min-w-0"><dt className="text-sm text-muted">{t(label ?? field)}</dt><dd className="font-semibold text-lg mt-1 wrap-anywhere"><bdi>{barnMoney(object[field], language)}</bdi></dd></div>)}</dl>
   return <div className="space-y-8">
     <div><p className="text-sm font-semibold text-accent">{t('provisional')}</p><p className="text-sm text-muted mt-3 leading-relaxed">{t('limits')}</p></div>
@@ -15,7 +24,29 @@ function Content({ data, language, print = false }) {
     <section><h3 className="font-semibold text-lg mb-4">{t('milk')}</h3><dl className="grid grid-cols-2 gap-5 py-5 border-y border-line">{[['liters', 'produced'], ['soldLiters', 'sold']].map(([field, label]) => <div key={field} className="min-w-0"><dt className="text-sm text-muted">{t(label)}</dt><dd className="font-semibold mt-1"><bdi>{data.milk[field] == null ? t('missing') : `${data.milk[field]} ${t('liters')}`}</bdi></dd></div>)}</dl><p className="text-sm text-muted mt-3 leading-relaxed">{t('milkHint')}</p>{data.milk.excludedCount > 0 && <p className="text-sm text-accent mt-2">{t('excluded', { count: data.milk.excludedCount })}</p>}</section>
     <section><h3 className="font-semibold text-lg mb-4">{t('shared')}</h3>{figures(data.shared, [['operatingIncome'], ['operatingExpenses']])}<p className="text-sm text-muted mt-3 leading-relaxed">{t('sharedHint')}</p></section>
     <section><h3 className="font-semibold text-lg mb-3">{t('perAnimal')}</h3><p className="text-sm text-muted mb-4 leading-relaxed">{t('animalHint')}</p>
-      {!data.animals.length ? <p className="text-muted">{t('noCattle')}</p> : <div className="max-w-full overflow-x-auto [scrollbar-width:thin] print:overflow-visible" role={print ? undefined : 'region'} tabIndex={print ? undefined : 0} aria-label={t('perAnimal')}><table className="w-full text-sm border-collapse [&_th]:text-start [&_th]:font-medium [&_th]:text-muted [&_:is(th,td)]:border-b [&_:is(th,td)]:border-line [&_:is(th,td)]:p-3 [&_:is(th,td)]:align-top [&_:is(th,td)]:min-w-32 print:[&_:is(th,td)]:min-w-0 print:[&_:is(th,td)]:p-1.5"><thead><tr>{['animal', 'operatingIncome', 'operatingExpenses', 'operatingMargin'].map(field => <th key={field}>{t(field)}</th>)}</tr></thead><tbody>{data.animals.map(item => <tr key={item.animalReference}><td className="wrap-anywhere">{!print && item.petId != null ? <Link className="text-accent underline" to={`/pets/${item.petId}`}>{item.name}</Link> : item.name}{item.petId == null && <span className="block text-xs text-muted">{t('deleted')}</span>}</td>{['operatingIncome', 'operatingExpenses', 'operatingMargin'].map(field => <td key={field}><bdi>{barnMoney(item[field], language)}</bdi></td>)}</tr>)}</tbody></table></div>}
+      {!data.animals.length ? <p className="text-muted">{t('noCattle')}</p> : <>
+        {!print && <ul className="divide-y divide-line border-y border-line sm:hidden print:hidden">
+          {data.animals.map(item => <li key={item.animalReference} className="py-4">
+            <h4 className="mb-3 font-semibold wrap-anywhere">{animalName(item)}</h4>
+            <dl className="grid gap-2 text-sm">
+              {animalFields.map(field => <div key={field} className="grid grid-cols-2 gap-2">
+                <dt className="min-w-0 text-muted wrap-anywhere">{t(field)}</dt>
+                <dd className="min-w-0 font-medium wrap-anywhere"><bdi>{barnMoney(item[field], language)}</bdi></dd>
+              </div>)}
+            </dl>
+          </li>)}
+        </ul>}
+        <table className="hidden w-full table-fixed border-collapse text-sm sm:table print:table
+            [&_th]:text-start [&_th]:font-medium [&_th]:text-muted
+            [&_:is(th,td)]:border-b [&_:is(th,td)]:border-line [&_:is(th,td)]:p-3
+            [&_:is(th,td)]:align-top [&_:is(th,td)]:wrap-anywhere print:[&_:is(th,td)]:p-1.5">
+          <thead><tr>{['animal', ...animalFields].map(field => <th scope="col" key={field}>{t(field)}</th>)}</tr></thead>
+          <tbody>{data.animals.map(item => <tr key={item.animalReference}>
+            <td>{animalName(item)}</td>
+            {animalFields.map(field => <td key={field}><bdi>{barnMoney(item[field], language)}</bdi></td>)}
+          </tr>)}</tbody>
+        </table>
+      </>}
     </section>
   </div>
 }

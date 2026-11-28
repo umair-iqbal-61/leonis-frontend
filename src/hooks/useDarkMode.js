@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 
+export function getInitialDarkMode() {
+  const theme = localStorage.getItem('theme')
+  return theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
+}
+
 export function useDarkMode() {
-  const [dark, setDark] = useState(() => {
-    return localStorage.getItem('theme') === 'dark' ||
-      (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  })
+  const [dark, setDark] = useState(getInitialDarkMode)
 
   useEffect(() => {
     const root = document.documentElement

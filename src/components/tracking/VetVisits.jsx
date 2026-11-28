@@ -1,17 +1,27 @@
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from '../../lib/api'
+
+const visitFields = visit => ({
+  reason: visit?.reason ?? '',
+  vetName: visit?.vetName ?? '',
+  visitDate: visit?.visitDate?.slice(0, 10) ?? '',
+  nextVisit: visit?.nextVisit?.slice(0, 10) ?? '',
+  notes: visit?.notes ?? '',
+})
 
 export default function VetVisits({ petId }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [visits, setVisits] = useState([])
   const [loading, setLoading] = useState(true)
-  const [form, setForm] = useState({ reason: '', vetName: '', visitDate: '', nextVisit: '', notes: '' })
+  const [form, setForm] = useState(() => visitFields())
   const [adding, setAdding] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState(null)
+  const firstField = useRef(null)
 
   const fetchVisits = async () => {
     try {
@@ -42,39 +52,56 @@ export default function VetVisits({ petId }) {
     return () => controller.abort()
   }, [petId])
 
-  const handleAdd = async (e) => {
-    e.preventDefault()
-    setAdding(true)
-    try {
-      await apiFetch(`/pets/${petId}/vetvisits`, {
-        method: "POST",
-        body: JSON.stringify({
-          ...form
-        })
-      })
+  useEffect(() => {
+    if (showForm) firstField.current?.focus()
+  }, [showForm, editing])
 
-      setForm({ reason: '', vetName: '', visitDate: '', nextVisit: '', notes: '' })
+  function openForm(record = null) {
+    setEditing(record)
+    setForm(visitFields(record))
+    setError('')
+    setShowForm(true)
+  }
+
+  const handleSave = async (event) => {
+    event.preventDefault()
+    if (adding) return
+    setAdding(true)
+    setError('')
+    try {
+      const body = { ...form }
+      if (editing) {
+        const previous = visitFields(editing)
+        if (form.visitDate === previous.visitDate) delete body.visitDate
+        if (form.nextVisit === previous.nextVisit) delete body.nextVisit
+        else if (!form.nextVisit) body.nextVisit = null
+      }
+      const path = `/pets/${petId}/vetvisits`
+      await apiFetch(editing ? `${path}/${editing.id}` : path, {
+        method: editing ? 'PATCH' : 'POST',
+        body: JSON.stringify(body)
+      })
       setShowForm(false)
-      setAdding(false)
-      fetchVisits()
+      await fetchVisits()
     } catch (error) {
       setError(error.message)
+    } finally {
       setAdding(false)
     }
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm(t('confirmRecordDelete'))) return
+    if (adding || !window.confirm(t('confirmRecordDelete'))) return
+    setAdding(true)
+    setError('')
     try {
-      await apiFetch(`/pets/${petId}/vetvisits/${id}`, {
-        method: 'DELETE'
-      })
-
-      fetchVisits()
-      setLoading(false)
+      await apiFetch(`/pets/${petId}/vetvisits/${id}`, { method: 'DELETE' })
+      if (editing?.id === id) setShowForm(false)
+      await fetchVisits()
     } catch (error) {
       setError(error.message)
-      setLoading(false)
+    } finally {
+      setAdding(false)
     }
   }
 
@@ -87,7 +114,7 @@ export default function VetVisits({ petId }) {
       <div className="flex items-center justify-between flex-wrap gap-3 mb-6 [&_h3]:text-ink [&_h3]:text-[17px] [&_h3]:font-semibold
               [&_[role='alert']]:[flex-basis:100%] max-md:[&_h3]:text-[16px]">
         <h3 className="font-semibold text-ink">{t('Vet Visits')}</h3>
-        <button onClick={() => setShowForm(!showForm)}
+        <button type="button" disabled={adding} onClick={() => openForm()}
           className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
@@ -99,7 +126,7 @@ export default function VetVisits({ petId }) {
       </div>
 
       {showForm && (
-        <form onSubmit={handleAdd}
+        <form onSubmit={handleSave} aria-label={t(editing ? 'editVisit' : 'addVisit')} aria-busy={adding}
           className="grid gap-5 text-ink [&>label]:grid [&>label]:gap-2 [&>label]:min-w-0 [&>label]:text-[14px]
               [&>label]:font-medium [&_:is(input:not([type='checkbox']),select,textarea)]:block
               [&_:is(input:not([type='checkbox']),select,textarea)]:w-full
@@ -118,7 +145,7 @@ export default function VetVisits({ petId }) {
               [&_:is(input:not([type='checkbox']),select,textarea)]:leading-[1.5] [&_textarea]:resize-y [&_textarea]:min-h-26
               mb-6 p-5 border border-line rounded-2xl max-md:py-4 max-md:px-3">
           <label className="grid gap-2 min-w-0 text-[14px] font-medium">{t('reason')}
-            <input className={inputClass}  value={form.reason}
+            <input ref={firstField} className={inputClass}  value={form.reason}
             onChange={e => setForm(f => ({ ...f, reason: e.target.value }))} required />
           </label>
           <label className="grid gap-2 min-w-0 text-[14px] font-medium">{t('vetName')}
@@ -142,7 +169,7 @@ export default function VetVisits({ petId }) {
             onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
           </label>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setShowForm(false)}
+            <button type="button" disabled={adding} onClick={() => setShowForm(false)}
               className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
@@ -170,7 +197,7 @@ export default function VetVisits({ petId }) {
           {visits.map(visit => (
             <div key={visit.id}
               className="items-start justify-between gap-3 py-4.5 px-0 bg-transparent border-b border-line [&>div]:min-w-0 [&>div]:wrap-anywhere [&_p]:min-w-0 [&_p]:wrap-anywhere block">
-              <div className="flex justify-between items-start">
+              <div className="flex flex-wrap justify-between items-start gap-3">
                 <div>
                   <p className="text-sm font-medium text-ink">{visit.reason}</p>
                   <p className="text-xs text-muted mt-0.5">
@@ -190,13 +217,17 @@ export default function VetVisits({ petId }) {
                     <p className="text-xs text-muted mt-0.5">{visit.notes}</p>
                   )}
                 </div>
-                <button aria-label={t('remove')} onClick={() => handleDelete(visit.id)}
-                  className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">
-                  ✕
-                </button>
+                <div className="ms-auto flex flex-wrap justify-end gap-1">
+                  <button type="button" disabled={adding} onClick={() => openForm(visit)}
+                    className="rounded-control px-3 text-sm text-accent hover:bg-surface">{t('edit')}</button>
+                  <button type="button" disabled={adding} aria-label={t('remove')} onClick={() => handleDelete(visit.id)}
+                    className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
+                font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
+                duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
+                hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">
+                    ✕
+                  </button>
+                </div>
               </div>
             </div>
           ))}

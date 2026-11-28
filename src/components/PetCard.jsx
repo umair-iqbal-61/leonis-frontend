@@ -1,3 +1,4 @@
+import { formatWeight } from '../lib/weight'
 import { Link } from 'react-router-dom'
 import { recordText } from '../lib/recordLanguage'
 
@@ -30,7 +31,7 @@ export default function PetCard({ pet, language }) {
               max-md:gap-y-2 max-md:gap-x-4 max-md:mt-4 max-md:[&_dd]:text-[13px]">
           {pet.age != null && <div><dt>{t('age')}</dt><dd>{t('yearsOld', { value: pet.age })}</dd></div>}
           {pet.gender && <div><dt>{t('gender')}</dt><dd>{t(pet.gender)}</dd></div>}
-          {pet.weight != null && <div><dt>{t('weight')}</dt><dd><bdi>{pet.weight} {t('kg')}</bdi></dd></div>}
+          {pet.weight != null && <div><dt>{t('weight')}</dt><dd><bdi>{formatWeight(pet.weight, language)} {t('kg')}</bdi></dd></div>}
         </dl>
         <p className="flex items-center justify-between mt-6 pt-4 border-t border-line text-accent text-[13px] font-semibold max-md:mt-4 max-md:pt-3">{t('viewRecords')} <span aria-hidden="true">{language === 'ur' ? '←' : '→'}</span></p>
       </div>

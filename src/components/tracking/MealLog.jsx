@@ -1,17 +1,21 @@
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from '../../lib/api'
+
+const mealFields = meal => ({ name: meal?.name ?? '', amount: meal?.amount ?? '', notes: meal?.notes ?? '' })
 
 export default function MealLog({ petId }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [meals, setMeals] = useState([])
   const [loading, setLoading] = useState(true)
-  const [form, setForm] = useState({ name: '', amount: '', notes: '' })
+  const [form, setForm] = useState(() => mealFields())
   const [adding, setAdding] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState(null)
+  const firstField = useRef(null)
 
   const fetchMeals = async () => {
     try {
@@ -43,40 +47,50 @@ export default function MealLog({ petId }) {
     return () => controller.abort()
   }, [petId])
 
-  const handleAdd = async (e) => {
-    e.preventDefault()
+  useEffect(() => {
+    if (showForm) firstField.current?.focus()
+  }, [showForm, editing])
 
+  function openForm(record = null) {
+    setEditing(record)
+    setForm(mealFields(record))
+    setError('')
+    setShowForm(true)
+  }
+
+  const handleSave = async (event) => {
+    event.preventDefault()
+    if (adding) return
+    setAdding(true)
+    setError('')
     try {
-      setAdding(true)
-      await apiFetch(`/pets/${petId}/meals`, {
-        method: "POST",
-        body: JSON.stringify({
-          ...form
-        })
+      const body = form
+      const path = `/pets/${petId}/meals`
+      await apiFetch(editing ? `${path}/${editing.id}` : path, {
+        method: editing ? 'PATCH' : 'POST',
+        body: JSON.stringify(body)
       })
-
-      setForm({ name: '', amount: '', notes: '' })
       setShowForm(false)
-      setAdding(false)
-      fetchMeals()
+      await fetchMeals()
     } catch (error) {
       setError(error.message)
+    } finally {
       setAdding(false)
     }
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm(t('confirmRecordDelete'))) return
+    if (adding || !window.confirm(t('confirmRecordDelete'))) return
+    setAdding(true)
+    setError('')
     try {
-      await apiFetch(`/pets/${petId}/meals/${id}`, {
-        method: "DELETE"
-      })
-
-      fetchMeals()
-      setLoading(false)
+      await apiFetch(`/pets/${petId}/meals/${id}`, { method: 'DELETE' })
+      if (editing?.id === id) setShowForm(false)
+      await fetchMeals()
     } catch (error) {
       setError(error.message)
-      setLoading(false)
+    } finally {
+      setAdding(false)
     }
   }
 
@@ -87,7 +101,7 @@ export default function MealLog({ petId }) {
       <div className="flex items-center justify-between flex-wrap gap-3 mb-6 [&_h3]:text-ink [&_h3]:text-[17px] [&_h3]:font-semibold
               [&_[role='alert']]:[flex-basis:100%] max-md:[&_h3]:text-[16px]">
         <h3 className="font-semibold text-ink">{t('mealLog')}</h3>
-        <button onClick={() => setShowForm(!showForm)}
+        <button type="button" disabled={adding} onClick={() => openForm()}
           className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
@@ -99,7 +113,7 @@ export default function MealLog({ petId }) {
       </div>
 
       {showForm && (
-        <form onSubmit={handleAdd}
+        <form onSubmit={handleSave} aria-label={t(editing ? 'editMeal' : 'addMeal')} aria-busy={adding}
           className="grid gap-5 text-ink [&>label]:grid [&>label]:gap-2 [&>label]:min-w-0 [&>label]:text-[14px]
               [&>label]:font-medium [&_:is(input:not([type='checkbox']),select,textarea)]:block
               [&_:is(input:not([type='checkbox']),select,textarea)]:w-full
@@ -118,7 +132,7 @@ export default function MealLog({ petId }) {
               [&_:is(input:not([type='checkbox']),select,textarea)]:leading-[1.5] [&_textarea]:resize-y [&_textarea]:min-h-26
               mb-6 p-5 border border-line rounded-2xl max-md:py-4 max-md:px-3">
           <label className="grid gap-2 min-w-0 text-[14px] font-medium">{t('foodName')}
-            <input className={inputClass}
+            <input ref={firstField} className={inputClass}
             value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
           </label>
           <label className="grid gap-2 min-w-0 text-[14px] font-medium">{t('amount')}
@@ -130,7 +144,7 @@ export default function MealLog({ petId }) {
             value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
           </label>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setShowForm(false)}
+            <button type="button" disabled={adding} onClick={() => setShowForm(false)}
               className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
@@ -157,7 +171,7 @@ export default function MealLog({ petId }) {
         <div className="grid gap-0">
               {meals.map(log => (
             <div key={log.id}
-              className="flex items-start justify-between gap-3 py-4.5 px-0 bg-transparent border-b border-line [&>div]:min-w-0 [&>div]:wrap-anywhere [&_p]:min-w-0 [&_p]:wrap-anywhere">
+              className="flex flex-wrap items-start justify-between gap-3 py-4.5 px-0 bg-transparent border-b border-line [&>div]:min-w-0 [&>div]:wrap-anywhere [&_p]:min-w-0 [&_p]:wrap-anywhere">
               <div>
                 <p className="text-sm font-medium text-ink">{log.name}</p>
                 <p className="text-xs text-muted">
@@ -166,13 +180,17 @@ export default function MealLog({ petId }) {
                 </p>
                 {log.notes && <p className="text-xs text-muted mt-0.5">{log.notes}</p>}
               </div>
-              <button aria-label={t('remove')} onClick={() => handleDelete(log.id)}
-                className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">
-                ✕
-              </button>
+              <div className="ms-auto flex flex-wrap justify-end gap-1">
+                <button type="button" disabled={adding} onClick={() => openForm(log)}
+                  className="rounded-control px-3 text-sm text-accent hover:bg-surface">{t('edit')}</button>
+                <button type="button" disabled={adding} aria-label={t('remove')} onClick={() => handleDelete(log.id)}
+                  className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
+                font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
+                duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
+                hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">
+                  ✕
+                </button>
+              </div>
             </div>
           ))}
         </div>

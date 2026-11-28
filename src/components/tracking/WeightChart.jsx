@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
 import { apiFetch } from '../../lib/api'
+import { formatWeight } from '../../lib/weight'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer,
 } from 'recharts'
 
-function CustomTooltip({ active, payload, label, unit }) {
+function CustomTooltip({ active, payload, label, unit, language }) {
   if (!active || !payload?.length) return null
   return (
     <div className="rounded-xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
       <p className="mb-1 text-xs text-muted">{label}</p>
-      <p className="text-sm font-semibold text-accent">{payload[0].value} {unit}</p>
+      <p className="text-sm font-semibold text-accent"><bdi>{formatWeight(payload[0].value, language)} {unit}</bdi></p>
     </div>
   )
 }
@@ -64,7 +65,7 @@ export default function WeightChart({ petId, revision }) {
         <div>
           <h3 className="text-[17px] font-semibold text-ink max-md:text-base">{t('weightHistory')}</h3>
           {trend !== null && <p className="mt-1 text-xs text-muted">
-            <bdi>{trend > 0 ? '↑' : trend < 0 ? '↓' : '→'} {Math.abs(trend).toFixed(1)} {t('overPeriod')}</bdi>
+            <bdi>{trend > 0 ? '↑' : trend < 0 ? '↓' : '→'} {formatWeight(Math.abs(trend), language)} {t('overPeriod')}</bdi>
           </p>}
         </div>
         <div className="flex max-w-full flex-wrap gap-1 rounded-control border border-line bg-canvas p-1" role="group" aria-label={t('chartRange')}>
@@ -91,8 +92,8 @@ export default function WeightChart({ petId, revision }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor" />
                 <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor"
-                  domain={['dataMin - 0.5', 'dataMax + 0.5']} tickFormatter={value => value + ' ' + t('kg')} />
-                <Tooltip content={<CustomTooltip unit={t('kg')} />} />
+                  domain={['dataMin - 0.5', 'dataMax + 0.5']} tickFormatter={value => formatWeight(value, language) + ' ' + t('kg')} />
+                <Tooltip content={<CustomTooltip unit={t('kg')} language={language} />} />
                 <Line type="monotone" dataKey="weight" stroke="var(--color-accent)" strokeWidth={2}
                   dot={{ fill: 'var(--color-accent)', r: 3, strokeWidth: 0 }}
                   activeDot={{ r: 5, fill: 'var(--color-accent)', strokeWidth: 0 }} isAnimationActive={false} />
@@ -104,12 +105,12 @@ export default function WeightChart({ petId, revision }) {
         <dl className="grid grid-cols-3 gap-3 border-t border-line pt-4 text-center">
           {[
             { label: 'lowest', value: Math.min(...data.map(item => item.weight)) },
-            { label: 'average', value: (data.reduce((sum, item) => sum + item.weight, 0) / data.length).toFixed(1) },
+            { label: 'average', value: data.reduce((sum, item) => sum + item.weight, 0) / data.length },
             { label: 'highest', value: Math.max(...data.map(item => item.weight)) },
           ].map(item => (
             <div key={item.label} className="min-w-0">
               <dt className="text-xs text-muted">{t(item.label)}</dt>
-              <dd className="mt-2 wrap-anywhere text-sm font-semibold text-ink"><bdi>{item.value} {t('kg')}</bdi></dd>
+              <dd className="mt-2 wrap-anywhere text-sm font-semibold text-ink"><bdi>{formatWeight(item.value, language)} {t('kg')}</bdi></dd>
             </div>
           ))}
         </dl>

@@ -44,7 +44,7 @@ export default function AnimalForm({ form, setForm, onSubmit, busy, onCancel, al
           <input type="number" min="0" step="1" inputMode="numeric" value={form.age} onChange={update('age')} />
         </label>
         <label>{t('weightKg')}
-          <input type="number" min="0" step="0.1" inputMode="decimal" value={form.weight} onChange={update('weight')} />
+          <input type="number" min="0" step="any" inputMode="decimal" value={form.weight} onChange={update('weight')} />
         </label>
       </div>
       <label>{t('notes')}

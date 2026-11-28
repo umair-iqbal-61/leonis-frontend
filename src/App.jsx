@@ -10,6 +10,7 @@ import { useReminders } from './hooks/useReminders'
 import Landing from './pages/Landing'
 import EditPet from './pages/pets/EditPet'
 import Dashboard from './pages/Dashboard'
+import RemindersOverview from './pages/RemindersOverview'
 import MarketplaceLayout from './components/MarketplaceLayout'
 import Marketplace from './pages/marketplace/Marketplace'
 import ListingDetail from './pages/marketplace/ListingDetail'
@@ -76,11 +77,12 @@ export default function App() {
       <Suspense fallback={<AccountLoading />}><Routes>
         <Route path="/" element={!session ? <Landing /> : <Navigate to="/dashboard" />} />
         <Route path="/login" element={!session ? <Login setSession={setSession} /> : <AuthRedirect />} />
-        <Route path="/signup" element={!session ? <Signup setSession={setSession} /> : <AuthRedirect />} />
+        <Route path="/signup" element={!session ? <Signup /> : <AuthRedirect />} />
         <Route path="/verify-email" element={<AccountRecovery key="verify" mode="verify" />} />
         <Route path="/forgot-password" element={<AccountRecovery key="forgot" mode="forgot" />} />
         <Route path="/reset-password" element={<AccountRecovery key="reset" mode="reset" />} />
         <Route path="/settings" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><Settings setSession={setSession} /></Dashboard></ProtectedRoute>} />
+        <Route path="/reminders" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><RemindersOverview /></Dashboard></ProtectedRoute>} />
         <Route path="/account/email" element={<Navigate to="/settings" replace />} />
         <Route path="/workspaces" element={<Navigate to="/settings?section=workspaces" replace />} />
         <Route path="/pets" element={<ProtectedRoute session={session}><Dashboard setSession={setSession}><WorkspaceGate required="PETS"><PetList workspace="PETS" /></WorkspaceGate></Dashboard></ProtectedRoute>} />

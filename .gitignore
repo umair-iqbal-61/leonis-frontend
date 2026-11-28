@@ -9,14 +9,23 @@ lerna-debug.log*
 
 node_modules
 dist
-.env
-.env.local
 dist-ssr
-*.local
+/coverage/
+
+# Local configuration
+/.env
+/.env.*
+!/.env.example
+/.vercel/
+/.aws/credentials
+
+# Archived local screenshots
+/screenshots/pawpal-ai-chat.png
+/screenshots/pawpal-landing-page.png
+/screenshots/pawpal-pet-details.png
 
 # Editor directories and files
 .vscode/*
-!.vscode/extensions.json
 .idea
 .DS_Store
 *.suo

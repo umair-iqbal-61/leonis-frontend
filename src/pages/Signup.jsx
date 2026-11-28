@@ -11,7 +11,7 @@ import { emailError, emailText } from '../lib/accountEmail'
 
 const minimumPasswordLength = 8
 
-export default function Signup({ setSession }) {
+export default function Signup() {
   const { state } = useLocation()
   const navigate = useNavigate()
   const emailStatus = useAccountEmailOptions()
@@ -26,7 +26,7 @@ export default function Signup({ setSession }) {
 
   const handleSignup = async (e) => {
     e.preventDefault()
-    if (emailStatus !== 'enabled' && emailStatus !== 'disabled') return
+    if (emailStatus !== 'enabled') return
     setError('')
     if ([...password].length < minimumPasswordLength || !password.trim() || new TextEncoder().encode(password).length > 72) {
       setError(t('passwordHint'))
@@ -40,20 +40,14 @@ export default function Signup({ setSession }) {
           username,
           password,
           workspace,
-          ...(emailStatus === 'enabled' ? { email } : {}),
+          email,
         })
       })
 
-      if (result.verificationRequired) {
-        navigate('/verify-email', { replace: true, state: { ...state, username, sent: result.sent } })
-        return
-      }
-      localStorage.setItem('token', result.token)
-      setSession(result.token)
-      setLoading(false)
+      navigate('/verify-email', { replace: true, state: { ...state, username, sent: result.sent } })
     } catch (error) {
       const key = { INVALID_USERNAME: 'usernameHint', INVALID_PASSWORD: 'passwordHint', USERNAME_TAKEN: 'usernameTaken', AUTH_RATE_LIMIT: 'authRateLimit' }[error.code]
-      setError(key ? t(key) : error.message === 'INVALID_WORKSPACE' ? workspaceText(language, 'INVALID_WORKSPACE') : emailError(language, error.code))
+      setError(key ? t(key) : error.code === 'EMAIL_DISABLED' ? emailText(language, 'signupUnavailable') : error.message === 'INVALID_WORKSPACE' ? workspaceText(language, 'INVALID_WORKSPACE') : emailError(language, error.code))
       setLoading(false)
     }
   }
@@ -67,6 +61,7 @@ export default function Signup({ setSession }) {
         <p className="text-muted text-[14px] mt-2.5">{t('authDescription')}</p>
         {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
         {emailStatus === 'error' && <p role="alert" className="mt-3 text-rose-700 dark:text-rose-300">{t('error')}</p>}
+        {emailStatus === 'disabled' && <p role="alert" className="mt-3 text-rose-700 dark:text-rose-300">{emailText(language, 'signupUnavailable')}</p>}
         <form onSubmit={handleSignup} className="grid gap-5 text-ink rounded-panel [&_label]:grid [&_label]:gap-2 [&_label]:min-w-0 [&_label]:text-[14px]
               [&_label]:font-medium [&_:is(input,select,textarea)]:block [&_:is(input,select,textarea)]:w-full
               [&_:is(input,select,textarea)]:min-w-0 [&_:is(input,select,textarea)]:min-h-12
@@ -84,12 +79,12 @@ export default function Signup({ setSession }) {
               onChange={event => setUsername(event.target.value)} required />
           </label>
           <p id="signup-username-hint" className="text-muted text-[13px] leading-[1.7]">{t('usernameHint')}</p>
-          {emailStatus === 'enabled' && <div className="grid gap-2">
+          <div className="grid gap-2">
             <label htmlFor="signup-email">{emailText(language, 'email')}</label>
             <input id="signup-email" type="email" autoComplete="email" dir="ltr" value={email} maxLength={254} required
               onChange={event => setEmail(event.target.value)} aria-describedby="signup-email-hint" />
             <span id="signup-email-hint" className="text-muted text-[13px]">{emailText(language, 'emailHint')}</span>
-          </div>}
+          </div>
           <PasswordField value={password} onChange={event => setPassword(event.target.value)}
             autoComplete="new-password" minLength={minimumPasswordLength} describedBy="signup-password-hint" />
           <p id="signup-password-hint" className="text-muted text-[13px] leading-[1.7]">{t('passwordHint')}</p>
@@ -100,7 +95,7 @@ export default function Signup({ setSession }) {
             </select>
           </label>
           <p className="text-muted text-[13px] leading-[1.7]">{workspaceText(language, 'chooseHint')}</p>
-          <button type="submit" disabled={loading || emailStatus === 'loading' || emailStatus === 'error'} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
+          <button type="submit" disabled={loading || emailStatus !== 'enabled'} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
               font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
               duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
               dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
