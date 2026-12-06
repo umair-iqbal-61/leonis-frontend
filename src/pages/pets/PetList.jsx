@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
 import PetCard from '../../components/PetCard'
+import WorkspaceIcon from '../../components/WorkspaceIcon'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
 import { workspaceText } from '../../lib/workspace'
@@ -10,12 +11,15 @@ export default function PetList({ workspace = 'PETS' }) {
   const [pets, setPets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const { language } = useLanguage()
   const t = (key, parameters) => recordText(language, key, parameters)
   const livestock = workspace === 'LIVESTOCK'
   const w = key => workspaceText(language, key)
   const visiblePets = pets.filter(pet => (pet.species === 'dairy-cattle') === livestock)
   const addPath = livestock ? '/livestock/add' : '/pets/add'
+  const addLabel = w(livestock ? 'addCattle' : 'addPet')
+  const empty = !loading && !error && !visiblePets.length
 
   useEffect(() => {
     const controller = new AbortController()
@@ -24,41 +28,50 @@ export default function PetList({ workspace = 'PETS' }) {
       .catch(error => { if (!controller.signal.aborted) setError(error.message) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [])
+  }, [attempt])
 
   return (
-    <div className="animate-workspace-enter motion-reduce:animate-none">
-      <div className="flex items-center justify-between gap-5 mb-8 [&_h1]:text-[clamp(28px,_4vw,_40px)] [&_h1]:leading-[1.2]
-              [&_h1]:font-[650] [&_h1]:tracking-[-1.4px] max-md:items-end max-md:gap-3 max-md:mb-6 max-md:[&_h1]:text-[30px]
-              max-md:[&_.primary-control]:px-3 max-md:[&_.primary-control]:whitespace-nowrap max-[360px]:items-start
-              max-[360px]:flex-col">
+    <section className="grid gap-6 md:gap-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-v2-line pb-5 md:pb-6">
         <div>
-          <h1>{w(livestock ? 'yourCattle' : 'yourPets')}</h1>
-          {!loading && !error && visiblePets.length > 0 && <p className="text-muted text-[14px] mt-2.5">{t(visiblePets.length === 1 ? 'animalCountSingle' : 'animalCount', { value: visiblePets.length })}</p>}
+          <h1 className="v2-title">{w(livestock ? 'yourCattle' : 'yourPets')}</h1>
+          {!loading && !error && visiblePets.length > 0 && (
+            <p className="mt-1 text-sm text-v2-muted">{t(visiblePets.length === 1 ? 'animalCountSingle' : 'animalCount', { value: visiblePets.length })}</p>
+          )}
         </div>
-        <Link to={addPath} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none"><span aria-hidden="true">+</span> {w(livestock ? 'addCattle' : 'addPet')}</Link>
-      </div>
-      {loading && <p role="status" className="text-muted py-12 text-center">{t('load')}</p>}
-      {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
-      {!loading && !error && (visiblePets.length === 0 ? (
-        <div className="py-16 px-5 text-center border-t border-line [&_h2]:text-[24px] [&_h2]:font-semibold [&_p]:text-muted [&_p]:mt-3 [&_p]:mx-0 [&_p]:mb-6">
-          <h2>{w(livestock ? 'emptyCattle' : 'emptyPets')}</h2>
-          <p>{w(livestock ? 'cattleIntro' : 'petIntro')}</p>
-          <Link to={addPath} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none">{w(livestock ? 'addCattle' : 'addPet')}</Link>
+        {!empty && <Link to={addPath} className="v2-primary text-sm">
+          <WorkspaceIcon name="plus" className="size-4 shrink-0" />{addLabel}
+        </Link>}
+      </header>
+      {loading && <div role="status" className="v2-panel min-h-36 text-v2-muted">{t('load')}</div>}
+      {error && (
+        <div className="v2-panel max-w-xl">
+          <p role="alert" className="text-v2-danger wrap-anywhere">{error}</p>
+          <button type="button" className="v2-action mt-4 text-sm" onClick={() => {
+            setError('')
+            setLoading(true)
+            setAttempt(value => value + 1)
+          }}>{t('tryAgain')}</button>
         </div>
-      ) : (
-        <div className="grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-lg:gap-5 max-md:grid-cols-1 max-md:gap-4">
-          {visiblePets.map(pet => <PetCard key={pet.id} pet={pet} language={language} />)}
+      )}
+      {empty && (
+        <div className="v2-panel grid min-h-66 content-center justify-items-center gap-4 text-center">
+          <span className="grid size-13 place-items-center rounded-2xl bg-v2-honey text-v2-accent"><WorkspaceIcon name="pets" /></span>
+          <div>
+            <h2 className="v2-heading">{w(livestock ? 'emptyCattle' : 'emptyPets')}</h2>
+            <p className="mt-1 text-sm text-v2-muted">{w(livestock ? 'cattleIntro' : 'petIntro')}</p>
+          </div>
+          <Link to={addPath} className="v2-primary text-sm">
+            <WorkspaceIcon name="plus" className="size-4 shrink-0" />{addLabel}
+          </Link>
         </div>
-      ))}
-    </div>
+      )}
+      {!loading && !error && visiblePets.length > 0 && (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] items-start gap-(--leonis-grid-gap)
+          sm:grid-cols-[repeat(2,minmax(0,1fr))] xl:grid-cols-[repeat(3,minmax(0,1fr))] [&>a:only-child]:max-w-105">
+          {visiblePets.map((pet, index) => <PetCard key={pet.id} pet={pet} language={language} eager={index === 0} />)}
+        </div>
+      )}
+    </section>
   )
 }

@@ -94,3 +94,8 @@ validated design system. See [AGENTS.md](AGENTS.md) for the current styling rule
 - **Hosted checks:** live store/marketplace API requests complete; marketplace route reload works. Urdu/dark store at 390 px and Urdu/light marketplace at 320 px fit without horizontal overflow and use RTL headings. Production API/CORS and authorization-header preflight pass. Theme/language were restored and viewport reset.
 - **Release controls:** production tracks `version-two`; the Dashboard confirms custom-domain auto-assignment is disabled after promotion. No `main` or secret changes were made.
 - **Signed-in follow-up:** Pets, Manage workspaces, My orders, Store admin Products and Shipping settings fit at 390 px in Urdu RTL and dark mode. The active Pets workspace persisted after reload. The signed-in account showed no pets or order requests. See [release results](../leonis-backend/docs/v2-release-results.md) for the remaining hosted checks and data-preservation evidence.
+
+## Leonis V2 · Phase 1 typefaces
+
+- **Registered:** 6 December 2026. Newsreader by Production Type and Inter by the Inter Project Authors, both under the SIL Open Font License 1.1. [Newsreader source](https://github.com/productiontype/NewsReader) · [Inter source](https://github.com/rsms/inter) · [Google Fonts delivery CSS](https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap)
+- **Use and limits:** Self-hosted Latin variable WOFF2 builds for display text and UI in the Phase 1 shell and pet screens. The corresponding license notices are included in `public/fonts/`. Urdu retains the existing Noto Naskh Arabic stack. The Latin files rely on fallback for characters outside their subset.

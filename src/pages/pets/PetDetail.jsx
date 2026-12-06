@@ -14,25 +14,34 @@ import VetVisits from '../../components/tracking/VetVisits'
 import VaccinationRecords from '../../components/tracking/VaccinationRecords'
 import Reminders from '../../components/tracking/Reminders'
 import PhotoGallery from '../../components/tracking/PhotoGallery'
+import PetImage from '../../components/PetImage'
+import WorkspaceIcon from '../../components/WorkspaceIcon'
 
 const Chat = lazy(() => import('../../components/Chat'))
 const WeightChart = lazy(() => import('../../components/tracking/WeightChart'))
 
-const speciesEmoji = { dog: '🐶', cat: '🐱', bird: '🐦', fish: '🐟', rabbit: '🐰', 'dairy-cattle': '🐄', other: '🐾' }
-const tabs = ['Overview', 'quality', 'Meals', 'Weight', 'Chart', 'Vet Visits', 'vaccinations', 'Reminders', 'Photos', 'AI Chat', 'guide']
+const careViews = ['Meals', 'Weight', 'Vet Visits', 'vaccinations']
+const careSections = ['Meals', 'Weight', 'Chart', 'Vet Visits', 'vaccinations']
+const otherSections = ['quality', 'Reminders', 'Photos', 'AI Chat', 'guide']
 
 export default function PetDetail() {
   const { id } = useParams()
+  return <PetProfile key={id} id={id} />
+}
+
+function PetProfile({ id }) {
   const navigate = useNavigate()
   const { language } = useLanguage()
   const t = (key, parameters) => recordText(language, key, parameters)
   const [pet, setPet] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [attempt, setAttempt] = useState(0)
   const [uploading, setUploading] = useState(false)
   const [activeTab, setActiveTab] = useState('Overview')
   const [weightRevision, setWeightRevision] = useState(0)
   const avatarRef = useRef()
+  const contentRef = useRef(null)
   const refreshWeightChart = () => setWeightRevision(value => value + 1)
 
   useEffect(() => {
@@ -42,7 +51,7 @@ export default function PetDetail() {
       .catch(error => { if (!controller.signal.aborted) setError(error.message) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [id])
+  }, [id, attempt])
 
   async function handleAvatarUpload(event) {
     const file = event.target.files?.[0]
@@ -86,137 +95,168 @@ export default function PetDetail() {
     }
   }
 
-  if (loading) return <p role="status" className="text-muted py-12 text-center">{t('load')}</p>
-  if (!pet) return <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error || t('error')}</p>
+  if (loading) return <p role="status" className="v2-panel min-h-36 text-v2-muted">{t('load')}</p>
+  if (!pet) return (
+    <div className="v2-panel max-w-xl">
+      <p role="alert" className="text-v2-danger wrap-anywhere">{error || t('error')}</p>
+      <button type="button" className="v2-action mt-4 text-sm" onClick={() => {
+        setError('')
+        setLoading(true)
+        setAttempt(value => value + 1)
+      }}>{t('tryAgain')}</button>
+    </div>
+  )
 
-  const visibleTabs = pet.species === 'dairy-cattle' ? [...tabs, 'dairy'] : tabs
-  const recordTab = ['quality', 'guide', 'dairy', 'vaccinations'].includes(activeTab)
+  const livestock = pet.species === 'dairy-cattle'
+  const extras = livestock ? [...otherSections, 'dairy'] : otherSections
+  const visibleTabs = ['Overview', ...careSections, ...extras]
+  const label = tab => t(tab === 'Weight' ? 'weightLog' : tab)
   const details = [
     { label: 'age', value: pet.age != null ? t('yearsOld', { value: pet.age }) : t('missing') },
-    { label: 'weight', value: pet.weight != null ? `${formatWeight(pet.weight, language)} ${t('kg')}` : t('missing') },
     { label: 'gender', value: pet.gender ? t(pet.gender) : t('missing') },
+    { label: 'weight', value: pet.weight != null ? `${formatWeight(pet.weight, language)} ${t('kg')}` : t('missing') },
   ]
 
+  function openRecord(tab) {
+    setActiveTab(tab)
+    contentRef.current?.focus()
+  }
+
   return (
-    <div className="animate-workspace-enter motion-reduce:animate-none">
-      <Link to={pet.species === 'dairy-cattle' ? '/livestock' : '/pets'} className="inline-flex items-center gap-2.5 min-h-11 mb-6 text-muted text-[14px] max-md:mb-4"><span aria-hidden="true">{language === 'ur' ? '→' : '←'}</span> {workspaceText(language, pet.species === 'dairy-cattle' ? 'backCattle' : 'backPets')}</Link>
-      {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
-      <div className="grid grid-cols-[280px_minmax(0,_1fr)] gap-10 items-start max-lg:grid-cols-[230px_minmax(0,_1fr)] max-lg:gap-6 max-md:grid-cols-1 max-md:gap-7">
-        <aside className="min-w-0" aria-label={t('animalProfile')}>
-          <div className="max-md:flex max-md:items-center max-md:gap-5">
-            <button type="button" className="relative w-full aspect-[1.15] grid place-items-center bg-portrait rounded-portrait cursor-pointer
-              [&>span:first-child]:text-[76px] [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:rounded-[inherit]
-              dark:bg-portrait-dark max-md:flex-[0_0_100px] max-md:w-25 max-md:h-28 max-md:rounded-[20px] max-md:aspect-auto
-              max-md:[&>span:first-child]:text-[48px]" onClick={() => avatarRef.current?.click()}
-              disabled={uploading} aria-label={t('changePhoto')}>
-              {pet.avatarUrl
-                ? <img src={pet.avatarUrl} alt={pet.name} />
-                : <span aria-hidden="true">{speciesEmoji[pet.species] || '🐾'}</span>}
-              <span className="absolute end-3 bottom-3 grid place-items-center w-11 h-11 rounded-full text-[#272335] bg-[#fffffff2]
-              text-[24px] shadow-[0_2px_10px_#00000010] max-md:w-7.5 max-md:h-7.5 max-md:bottom-[5px] max-md:end-[5px]
-              max-md:text-[20px]" aria-hidden="true">+</span>
-            </button>
-            <input ref={avatarRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label={t('changePhoto')} onChange={handleAvatarUpload} />
-            <div className="mt-6 [&>p:first-child]:capitalize [&_h1]:text-[34px] [&_h1]:font-[650] [&_h1]:tracking-[-1px]
-              [&_h1]:leading-[1.2] [&_h1]:wrap-anywhere [&>p:last-child:not(:first-child)]:text-muted
-              [&>p:last-child:not(:first-child)]:mt-2 [&>p:last-child:not(:first-child)]:text-[15px]
-              [&>p:last-child:not(:first-child)]:wrap-anywhere max-md:mt-0 max-md:min-w-0 max-md:[&_h1]:text-[30px]">
-              <p className="text-muted text-[12px] font-medium mb-2">{t(pet.species)}</p>
-              <h1>{pet.name}</h1>
-              {pet.breed && <p>{pet.breed}</p>}
-            </div>
+    <article className="v2-profile grid min-w-0 gap-5">
+      <Link to={livestock ? '/livestock' : '/pets'} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg text-sm font-medium text-v2-muted hover:text-v2-accent">
+        <WorkspaceIcon name="arrow" className="size-4 rotate-180 rtl:rotate-0" />
+        {workspaceText(language, livestock ? 'backCattle' : 'backPets')}
+      </Link>
+
+      {error && <p role="alert" className="rounded-xl border border-v2-line bg-v2-danger-surface px-4 py-3 text-v2-danger wrap-anywhere">{error}</p>}
+
+      <header className="grid min-w-0 grid-cols-[min(35%,7.5rem)_minmax(0,1fr)] items-center gap-4 rounded-3xl border border-v2-line bg-v2-surface p-4
+        sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-x-6 sm:p-5 xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] xl:p-6">
+        <div className="relative aspect-square self-start overflow-hidden rounded-2xl bg-v2-honey sm:row-span-2 sm:aspect-[4/3] sm:self-center xl:row-span-1">
+          <PetImage src={pet.avatarUrl} alt={pet.name} loading="eager" />
+          <button type="button" onClick={() => avatarRef.current?.click()} disabled={uploading}
+            className="absolute end-2 bottom-2 grid size-11 cursor-pointer place-items-center rounded-full border border-v2-control bg-v2-raised text-v2-ink hover:bg-v2-muted-surface focus-visible:outline-offset-0"
+            aria-label={t('changePhoto')}>
+            <WorkspaceIcon name="camera" />
+          </button>
+          <input ref={avatarRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label={t('changePhoto')} onChange={handleAvatarUpload} />
+        </div>
+
+        <div className="grid min-w-0 gap-3 sm:gap-4">
+          <div>
+            <h1 className="v2-title wrap-anywhere"><bdi>{pet.name}</bdi></h1>
+            <p className="mt-1 text-sm text-v2-muted wrap-anywhere">
+              {t(pet.species)}{pet.breed && <> · <bdi>{pet.breed}</bdi></>}
+            </p>
           </div>
-          {pet.avatarUrl && <button type="button" className="mt-2 min-h-11 rounded-control px-2 text-sm text-muted hover:bg-surface hover:text-ink"
-            disabled={uploading} onClick={handleAvatarRemoval}>{t('removeAvatar')}</button>}
-          {uploading && <p role="status" className="text-muted text-[14px] mt-2.5">{t('saving')}</p>}
-          <dl className="[&_dt]:text-[12px] [&_dt]:text-muted grid grid-cols-3 gap-3 py-6 mt-6 border-y border-line [&_dd]:mt-1.5
-              [&_dd]:text-[14px] [&_dd]:font-semibold [&_dd]:wrap-anywhere max-md:mt-5 max-md:py-5">
-            {details.map(({ label, value }) => (
-              <div key={label}><dt>{t(label)}</dt><dd><bdi>{value}</bdi></dd></div>
+          <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm tabular-nums sm:gap-x-7">
+            {details.map(({ label: key, value }) => (
+              <div key={key}><dt className="text-xs text-v2-muted">{t(key)}</dt><dd className="mt-1 font-semibold"><bdi>{value}</bdi></dd></div>
             ))}
           </dl>
-          {pet.notes && <div className="py-6 border-b border-line [&_h2]:text-[12px] [&_h2]:font-medium [&_h2]:text-muted [&_h2]:mb-2 [&_p]:text-[14px]
-              [&_p]:leading-[1.7] [&_p]:whitespace-pre-wrap [&_p]:wrap-anywhere max-md:py-5"><h2>{t('notes')}</h2><p>{pet.notes}</p></div>}
-          <div className="flex flex-wrap gap-2.5 pt-6 [&>*]:flex-1 max-md:pt-5">
-            <Link to={`/pets/${id}/edit`} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">{t('editProfile')}</Link>
-            <button type="button" onClick={handleDelete} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">{t('deleteAnimal')}</button>
-          </div>
-        </aside>
-        <div className="min-w-0">
-          <div className="hidden max-md:flex max-md:items-center max-md:justify-between max-md:gap-3 max-md:mb-4
-              max-md:[&_label]:text-[18px] max-md:[&_label]:font-semibold max-md:[&_select]:min-w-0
-              max-md:[&_select]:max-w-[70%] max-md:[&_select]:pe-7 max-md:[&_select]:text-[16px]">
-            <label htmlFor="record-section">{t('records')}</label>
-            <select id="record-section" className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass" value={activeTab} onChange={event => setActiveTab(event.target.value)}>
-              {visibleTabs.map(tab => <option key={tab} value={tab}>{t(tab)}</option>)}
-            </select>
-          </div>
-          <nav className="flex flex-wrap gap-1 p-1.5 mb-5 bg-surface border border-line rounded-card max-md:hidden" aria-label={t('records')}>
-            {visibleTabs.map(tab => (
-              <button type="button" key={tab} className="min-h-11 py-2.5 px-3.5 rounded-xl text-muted text-[13px] cursor-pointer transition-[background-color,color]
-              duration-[160ms] ease-[ease] aria-pressed:text-action aria-pressed:bg-[#ede9fe] aria-pressed:font-semibold
-              dark:aria-pressed:text-[#ddd6fe] dark:aria-pressed:bg-[#3b2c57] hover:aria-[pressed=false]:text-ink
-              hover:aria-[pressed=false]:bg-canvas"
-                aria-pressed={activeTab === tab} aria-controls="record-content" onClick={() => setActiveTab(tab)}>
-                {t(tab)}
-              </button>
-            ))}
-          </nav>
-          <div id="record-content" className="min-w-0 p-6.5 bg-surface border border-line rounded-panel max-lg:p-5 max-md:py-5 max-md:px-4
-              max-md:rounded-card max-md:[&_:is(button,input:not([type='checkbox']),select)]:min-h-11
-              max-md:[&_button]:min-w-11 max-md:[&_:is(input:not([type='checkbox']),textarea,select)]:text-[16px]" role="region" aria-label={t(activeTab)}>
-            {recordTab && (
-              <div lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
-                {activeTab === 'guide' && <SpeciesGuide key={id} pet={pet} language={language} />}
-                {activeTab === 'quality' && <RecordQuality key={id} petId={id} petName={pet.name} language={language} />}
-                {activeTab === 'dairy' && <DairyRecords key={id} petId={id} language={language} />}
-                {activeTab === 'vaccinations' && <VaccinationRecords key={id} petId={id} language={language} />}
-              </div>
-            )}
+        </div>
+        <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-v2-line pt-2 sm:col-span-1 sm:border-t-0 sm:pt-0 xl:w-fit xl:flex-col xl:items-end xl:gap-y-0">
+          <Link to={`/pets/${id}/edit`} className="v2-primary text-sm">{t('editProfile')}</Link>
+          {pet.avatarUrl && <button type="button" disabled={uploading} onClick={handleAvatarRemoval}
+            className="min-h-11 cursor-pointer rounded-lg text-sm font-medium text-v2-muted hover:text-v2-ink hover:underline">{t('removeAvatar')}</button>}
+          <button type="button" onClick={handleDelete}
+            className="min-h-11 cursor-pointer rounded-lg text-sm font-medium text-v2-danger hover:underline">{t('deleteAnimal')}</button>
+        </div>
+        {uploading && <p role="status" className="col-span-full text-sm text-v2-muted">{t('saving')}</p>}
+      </header>
+
+      <div className="grid min-w-0 gap-2 lg:hidden">
+        <label htmlFor="record-section" className="text-sm font-semibold">{t('records')}</label>
+        <select id="record-section" className="min-h-11 w-full rounded-xl border border-v2-control bg-v2-surface px-3 text-base"
+          value={activeTab} onChange={event => setActiveTab(event.target.value)}>
+          {visibleTabs.map(tab => <option key={tab} value={tab}>{label(tab)}</option>)}
+        </select>
+      </div>
+      <nav aria-label={t('records')} className="hidden flex-wrap gap-1 rounded-2xl border border-v2-line bg-v2-surface p-2 lg:flex">
+        {['Overview', 'careRecords', ...extras].map(tab => tab === 'careRecords' ? (
+          <select key={tab} aria-label={t('careRecords')} aria-controls="record-content"
+            value={careSections.includes(activeTab) ? activeTab : ''}
+            onChange={event => setActiveTab(event.target.value)}
+            className="min-h-11 max-w-full cursor-pointer rounded-xl border border-v2-control bg-v2-surface px-3 text-sm font-medium text-v2-ink">
+            <option value="" disabled>{t('careRecords')}</option>
+            {careSections.map(view => <option key={view} value={view}>{label(view)}</option>)}
+          </select>
+        ) : (
+          <button key={tab} type="button" aria-pressed={activeTab === tab} aria-controls="record-content"
+            onClick={() => setActiveTab(tab)}
+            className="min-h-11 cursor-pointer rounded-xl px-3 text-sm font-medium text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink
+              aria-pressed:bg-v2-selected aria-pressed:font-semibold aria-pressed:text-v2-selected-ink">
+            {label(tab)}
+          </button>
+        ))}
+      </nav>
+
+      <div id="record-content" ref={contentRef} tabIndex={-1} role="region" aria-label={label(activeTab)}
+        className={`min-w-0 scroll-mt-20 ${activeTab === 'Overview' ? 'grid gap-(--leonis-grid-gap)' : 'v2-panel'}`}>
         {activeTab === 'Overview' && (
-          <div className="flex flex-col gap-6">
-            <MealLog key={`meals-${id}`} petId={id} />
-            <hr className="border-gray-100 dark:border-gray-800" />
-            <WeightLog key={`weight-${id}`} petId={id} onChange={refreshWeightChart} />
-            <hr className="border-gray-100 dark:border-gray-800" />
-            <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
-              <WeightChart petId={id} revision={weightRevision} />
-            </Suspense>
-            <hr className="border-gray-100 dark:border-gray-800" />
-            <VetVisits key={`visits-${id}`} petId={id} />
-            <hr className="border-gray-100 dark:border-gray-800" />
-            <Reminders key={`reminders-${id}`} petId={id} />
-            <hr className="border-gray-100 dark:border-gray-800" />
-            <PhotoGallery petId={id} />
-          </div>
+          <>
+            <div className="grid min-w-0 gap-(--leonis-grid-gap) xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+              <div className="v2-panel">
+                <Suspense fallback={<p role="status" className="min-h-60 text-v2-muted">{t('load')}</p>}>
+                  <WeightChart petId={id} revision={weightRevision} />
+                </Suspense>
+              </div>
+              <div className="grid min-w-0 content-start gap-(--leonis-grid-gap)">
+                <section className="v2-panel grid content-start gap-3">
+                  <h2 className="v2-heading">{t('careRecords')}</h2>
+                  <ul className="divide-y divide-v2-line">
+                    {careViews.map(tab => (
+                      <li key={tab}>
+                        <button type="button" onClick={() => openRecord(tab)}
+                          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-1 py-2 text-start text-sm font-medium hover:bg-v2-muted-surface">
+                          <WorkspaceIcon name={tab === 'Weight' ? 'chart' : 'records'} className="size-4 shrink-0 text-v2-accent" />
+                          <span className="grow">{label(tab)}</span>
+                          <WorkspaceIcon name="arrow" className="size-4 shrink-0 text-v2-accent rtl:rotate-180" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" onClick={() => openRecord('quality')}
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-v2-lavender px-3 text-start text-sm font-semibold text-v2-lavender-ink hover:underline">
+                    {t('quality')}<WorkspaceIcon name="arrow" className="size-4 shrink-0 rtl:rotate-180" />
+                  </button>
+                </section>
+                {pet.notes && <section className="v2-panel">
+                  <h2 className="v2-heading">{t('notes')}</h2>
+                  <p dir="auto" className="mt-2 whitespace-pre-wrap text-sm text-v2-muted wrap-anywhere">{pet.notes}</p>
+                </section>}
+              </div>
+            </div>
+            <div className="grid min-w-0 gap-(--leonis-grid-gap) xl:grid-cols-2">
+              <div className="v2-panel"><MealLog petId={id} /></div>
+              <div className="v2-panel"><WeightLog petId={id} onChange={refreshWeightChart} /></div>
+              <div className="v2-panel"><VetVisits petId={id} /></div>
+              <div className="v2-panel"><Reminders petId={id} /></div>
+              <div className="v2-panel xl:col-span-2"><PhotoGallery petId={id} /></div>
+            </div>
+          </>
         )}
-        {activeTab === 'Meals' && <MealLog key={id} petId={id} />}
-        {activeTab === 'Weight' && <WeightLog key={id} petId={id} onChange={refreshWeightChart} />}
+        {activeTab === 'Meals' && <MealLog petId={id} />}
+        {activeTab === 'Weight' && <WeightLog petId={id} onChange={refreshWeightChart} />}
         {activeTab === 'Chart' && (
-          <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
-              <WeightChart petId={id} revision={weightRevision} />
-            </Suspense>
-        )}
-        {activeTab === 'Vet Visits' && <VetVisits key={id} petId={id} />}
-        {activeTab === 'Reminders' && <Reminders key={id} petId={id} />}
-        {activeTab === 'AI Chat' && (
-          <Suspense fallback={<p role="status" className="text-muted py-12 text-center">{t('load')}</p>}>
-            <Chat key={id} pet={pet} />
+          <Suspense fallback={<p role="status" className="min-h-60 text-v2-muted">{t('load')}</p>}>
+            <WeightChart petId={id} revision={weightRevision} />
           </Suspense>
         )}
+        {activeTab === 'Vet Visits' && <VetVisits petId={id} />}
+        {activeTab === 'vaccinations' && <VaccinationRecords petId={id} language={language} />}
+        {activeTab === 'quality' && <RecordQuality petId={id} petName={pet.name} language={language} />}
+        {activeTab === 'Reminders' && <Reminders petId={id} />}
         {activeTab === 'Photos' && <PhotoGallery petId={id} />}
-          </div>
-        </div>
+        {activeTab === 'AI Chat' && (
+          <Suspense fallback={<p role="status" className="min-h-60 text-v2-muted">{t('load')}</p>}>
+            <Chat pet={pet} />
+          </Suspense>
+        )}
+        {activeTab === 'guide' && <SpeciesGuide pet={pet} language={language} />}
+        {activeTab === 'dairy' && <DairyRecords petId={id} language={language} />}
       </div>
-    </div>
+    </article>
   )
 }

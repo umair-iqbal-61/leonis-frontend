@@ -92,3 +92,354 @@
     backdrop-filter: none;
   }
 }
+
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Newsreader;
+  src: url('/fonts/newsreader-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-v2-canvas: var(--leonis-canvas);
+  --color-v2-surface: var(--leonis-surface);
+  --color-v2-raised: var(--leonis-surface-raised);
+  --color-v2-muted-surface: var(--leonis-surface-muted);
+  --color-v2-ink: var(--leonis-text);
+  --color-v2-muted: var(--leonis-text-muted);
+  --color-v2-line: var(--leonis-border);
+  --color-v2-control: var(--leonis-border-control);
+  --color-v2-primary: var(--leonis-primary);
+  --color-v2-on-primary: var(--leonis-on-primary);
+  --color-v2-accent: var(--leonis-accent-text);
+  --color-v2-selected: var(--leonis-selected);
+  --color-v2-selected-ink: var(--leonis-selected-text);
+  --color-v2-honey: var(--leonis-honey);
+  --color-v2-focus: var(--leonis-focus);
+  --color-v2-danger: var(--leonis-danger);
+  --color-v2-danger-surface: var(--leonis-danger-bg);
+  --color-v2-lavender: var(--leonis-lavender);
+  --color-v2-lavender-ink: var(--leonis-lavender-text);
+  --font-v2-ui: var(--leonis-font-ui);
+  --font-v2-display: var(--leonis-font-display);
+}
+
+:root {
+  color-scheme: light;
+  --leonis-canvas: #F8F4EF;
+  --leonis-surface: #FFFCF8;
+  --leonis-surface-raised: #FFFFFF;
+  --leonis-surface-muted: #F1EBE3;
+  --leonis-text: #241E19;
+  --leonis-text-muted: #6C6056;
+  --leonis-border: #E5D9CC;
+  --leonis-border-control: #967D63;
+  --leonis-primary: #79552F;
+  --leonis-primary-hover: #684625;
+  --leonis-primary-pressed: #57391F;
+  --leonis-on-primary: #FFFFFF;
+  --leonis-accent: #B58B43;
+  --leonis-accent-text: #936820;
+  --leonis-on-accent: #241E19;
+  --leonis-selected: #F1E3CC;
+  --leonis-selected-text: #79552F;
+  --leonis-lavender: #E9DDF2;
+  --leonis-lavender-text: #65458A;
+  --leonis-blush: #F4DED8;
+  --leonis-honey: #F4E6CE;
+  --leonis-focus: #79552F;
+  --leonis-success: #366346;
+  --leonis-success-bg: #E3EFDF;
+  --leonis-warning: #8A5116;
+  --leonis-warning-bg: #FAE9CB;
+  --leonis-danger: #A12F35;
+  --leonis-danger-bg: #F9E3E1;
+  --leonis-info: #345A81;
+  --leonis-info-bg: #E4EDF6;
+  --leonis-shadow-sm: 0 2px 8px rgba(62,43,24,.04);
+  --leonis-shadow-md: 0 8px 24px rgba(62,43,24,.08);
+  --leonis-shadow-lg: 0 16px 48px rgba(62,43,24,.14);
+  --leonis-glass-fill: rgba(255,252,248,.82);
+  --leonis-glass-edge: rgba(255,255,255,.75);
+}
+:root.dark {
+  color-scheme: dark;
+  --leonis-canvas: #1C1916;
+  --leonis-surface: #26211D;
+  --leonis-surface-raised: #302923;
+  --leonis-surface-muted: #352D26;
+  --leonis-text: #F5EEE5;
+  --leonis-text-muted: #C5B7A8;
+  --leonis-border: #55473C;
+  --leonis-border-control: #8C7B6B;
+  --leonis-primary: #DBB784;
+  --leonis-primary-hover: #E7C99A;
+  --leonis-primary-pressed: #CDA573;
+  --leonis-on-primary: #241E19;
+  --leonis-accent: #D0A657;
+  --leonis-accent-text: #E2BD78;
+  --leonis-on-accent: #241E19;
+  --leonis-selected: #473623;
+  --leonis-selected-text: #E7C99A;
+  --leonis-lavender: #3A2F45;
+  --leonis-lavender-text: #DDC8F6;
+  --leonis-blush: #422D2B;
+  --leonis-honey: #453523;
+  --leonis-focus: #E2BD78;
+  --leonis-success: #B5D6AE;
+  --leonis-success-bg: #293B2D;
+  --leonis-warning: #F3D08B;
+  --leonis-warning-bg: #47351E;
+  --leonis-danger: #FFB9B5;
+  --leonis-danger-bg: #48282A;
+  --leonis-info: #AFCFF1;
+  --leonis-info-bg: #26384A;
+  --leonis-shadow-sm: 0 2px 8px rgba(0,0,0,.16);
+  --leonis-shadow-md: 0 8px 24px rgba(0,0,0,.24);
+  --leonis-shadow-lg: 0 16px 48px rgba(0,0,0,.38);
+  --leonis-glass-fill: rgba(48,41,35,.88);
+  --leonis-glass-edge: rgba(245,238,229,.14);
+}
+:root {
+  --leonis-font-display: 'Newsreader', Georgia, serif;
+  --leonis-font-ui: 'Inter', system-ui, sans-serif;
+  --leonis-display-weight: 500;
+  --leonis-ui-weight: 500;
+  --leonis-strong-weight: 600;
+  --leonis-type-greeting: 2.5rem;
+  --leonis-leading-greeting: 2.875rem;
+  --leonis-type-h1: 2.25rem;
+  --leonis-leading-h1: 2.625rem;
+  --leonis-type-h2: 1.625rem;
+  --leonis-leading-h2: 2rem;
+  --leonis-type-h3: 1.375rem;
+  --leonis-leading-h3: 1.75rem;
+  --leonis-type-body: 1rem;
+  --leonis-leading-body: 1.5rem;
+  --leonis-type-ui: .875rem;
+  --leonis-leading-ui: 1.25rem;
+  --leonis-type-meta: .8125rem;
+  --leonis-leading-meta: 1.1875rem;
+  --leonis-type-caption: .75rem;
+  --leonis-leading-caption: 1.125rem;
+  --leonis-type-number: 2rem;
+  --leonis-leading-number: 2.5rem;
+  --leonis-tracking-display: -.025em;
+  --leonis-tracking-label: .06em;
+  --leonis-space-0: 0;
+  --leonis-space-1: .25rem;
+  --leonis-space-2: .5rem;
+  --leonis-space-3: .75rem;
+  --leonis-space-4: 1rem;
+  --leonis-space-5: 1.25rem;
+  --leonis-space-6: 1.5rem;
+  --leonis-space-8: 2rem;
+  --leonis-space-10: 2.5rem;
+  --leonis-space-12: 3rem;
+  --leonis-space-16: 4rem;
+  --leonis-space-20: 5rem;
+  --leonis-radius-sm: .5rem;
+  --leonis-radius-md: .75rem;
+  --leonis-radius-lg: 1rem;
+  --leonis-radius-xl: 1.5rem;
+  --leonis-radius-full: 9999px;
+  --leonis-target: max(44px, 2.75rem);
+  --leonis-icon-inline: 1rem;
+  --leonis-icon: 1.25rem;
+  --leonis-icon-section: 1.5rem;
+  --leonis-sidebar: 0px;
+  --leonis-topbar: 4rem;
+  --leonis-gutter: 1rem;
+  --leonis-panel-padding: 1rem;
+  --leonis-grid-gap: 1.25rem;
+  --leonis-content-max: 90rem;
+  --leonis-dialog-small: 30rem;
+  --leonis-dialog-form: 40rem;
+  --leonis-glass-blur: 12px;
+  --leonis-glass-saturation: 110%;
+  --leonis-overlay: rgba(0,0,0,.4);
+  --leonis-z-sticky: 10;
+  --leonis-z-popover: 30;
+  --leonis-z-backdrop: 40;
+  --leonis-z-modal: 50;
+  --leonis-z-toast: 60;
+  --leonis-motion-press: 100ms;
+  --leonis-motion-fast: 140ms;
+  --leonis-motion-normal: 180ms;
+  --leonis-motion-route: 220ms;
+  --leonis-motion-overlay: 260ms;
+  --leonis-motion-shared: 280ms;
+  --leonis-motion-chart: 350ms;
+  --leonis-motion-stagger: 25ms;
+  --leonis-motion-stagger-cap: 125ms;
+  --leonis-ease: cubic-bezier(.2,.75,.25,1);
+  --leonis-ease-enter: cubic-bezier(.16,1,.3,1);
+  --leonis-ease-exit: cubic-bezier(.4,0,1,1);
+}
+@media (max-width: 767px) {
+  :root {
+    --leonis-type-greeting: 1.875rem;
+    --leonis-leading-greeting: 2.25rem;
+    --leonis-type-h1: 1.875rem;
+    --leonis-leading-h1: 2.25rem;
+    --leonis-type-h2: 1.5rem;
+    --leonis-leading-h2: 1.875rem;
+  }
+}
+@media (min-width: 640px) {
+  :root { --leonis-gutter: 1.25rem; --leonis-panel-padding: 1.25rem; }
+}
+@media (min-width: 768px) {
+  :root {
+    --leonis-gutter: 1.5rem;
+    --leonis-sidebar: 4.5rem;
+    --leonis-type-greeting: 2.125rem;
+    --leonis-leading-greeting: 2.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --leonis-gutter: 2rem;
+    --leonis-sidebar: 14rem;
+    --leonis-panel-padding: 1.5rem;
+    --leonis-type-greeting: 2.5rem;
+    --leonis-leading-greeting: 2.875rem;
+  }
+}
+@media (min-width: 1600px) {
+  :root { --leonis-gutter: 2.5rem; --leonis-sidebar: 15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --leonis-motion-press: 0ms;
+    --leonis-motion-fast: 0ms;
+    --leonis-motion-normal: 0ms;
+    --leonis-motion-route: 0ms;
+    --leonis-motion-overlay: 0ms;
+    --leonis-motion-shared: 0ms;
+    --leonis-motion-chart: 0ms;
+    --leonis-motion-stagger: 0ms;
+    --leonis-motion-stagger-cap: 0ms;
+  }
+  /* Components must also remove spatial effects and respect this setting in JS. */
+}
+
+/* The original utilities remain available to screens outside the Phase 1 rollout. */
+@utility v2-action {
+  display: inline-flex;
+  min-height: var(--leonis-target);
+  min-width: var(--leonis-target);
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: var(--leonis-radius-md);
+  border: 1px solid var(--leonis-border-control);
+  padding-inline: 1rem;
+  background: var(--leonis-surface);
+  color: var(--leonis-text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--leonis-motion-fast) var(--leonis-ease),
+    border-color var(--leonis-motion-fast) var(--leonis-ease),
+    background-color var(--leonis-motion-fast) var(--leonis-ease);
+
+  &:hover:not(:disabled) { background: var(--leonis-surface-muted); }
+  &:disabled { opacity: .65; cursor: wait; }
+}
+
+@utility v2-primary {
+  @apply v2-action;
+  border-color: var(--leonis-primary);
+  background: var(--leonis-primary);
+  color: var(--leonis-on-primary);
+
+  &:hover:not(:disabled) {
+    border-color: var(--leonis-primary-hover);
+    background: var(--leonis-primary-hover);
+  }
+
+  &:active:not(:disabled) { background: var(--leonis-primary-pressed); }
+}
+
+@utility v2-title {
+  font-family: var(--leonis-font-display);
+  font-size: var(--leonis-type-h1);
+  line-height: var(--leonis-leading-h1);
+  font-weight: var(--leonis-display-weight);
+  letter-spacing: var(--leonis-tracking-display);
+  &:lang(ur) { font-family: var(--font-urdu); letter-spacing: normal; }
+}
+
+@utility v2-heading {
+  font-family: var(--leonis-font-display);
+  font-size: var(--leonis-type-h2);
+  line-height: var(--leonis-leading-h2);
+  font-weight: var(--leonis-display-weight);
+  letter-spacing: var(--leonis-tracking-display);
+  &:lang(ur) { font-family: var(--font-urdu); letter-spacing: normal; }
+}
+
+@utility v2-panel {
+  min-width: 0;
+  padding: var(--leonis-panel-padding);
+  border: 1px solid var(--leonis-border);
+  border-radius: var(--leonis-radius-lg);
+  background: var(--leonis-surface);
+}
+
+@layer base {
+  .v2-shell :is(a, button, select, input, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--leonis-focus);
+    outline-offset: 2px;
+  }
+
+  .v2-shell dialog::backdrop { background: var(--leonis-overlay); }
+
+  html:has(dialog[data-workspace-drawer][open]) { overflow: hidden; }
+
+  .v2-profile {
+    --color-canvas: var(--leonis-canvas);
+    --color-surface: var(--leonis-surface);
+    --color-ink: var(--leonis-text);
+    --color-muted: var(--leonis-text-muted);
+    --color-line: var(--leonis-border);
+    --color-accent: var(--leonis-accent-text);
+  }
+}
+
+/* Give existing record forms the profile palette while their own layouts stay reusable. */
+@layer utilities {
+  .v2-profile :is(button, a).bg-action {
+    border-color: var(--leonis-primary);
+    background: var(--leonis-primary);
+    color: var(--leonis-on-primary);
+    box-shadow: none;
+  }
+
+  .v2-profile :is(button, a).bg-action:hover:not(:disabled) {
+    border-color: var(--leonis-primary-hover);
+    background: var(--leonis-primary-hover);
+    transform: none;
+  }
+
+  .v2-profile :is(button, a, select).glass {
+    border-color: var(--leonis-border-control);
+    background: var(--leonis-surface);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .v2-profile :is(button, a, select).glass:hover:not(:disabled) {
+    background: var(--leonis-surface-muted);
+  }
+}

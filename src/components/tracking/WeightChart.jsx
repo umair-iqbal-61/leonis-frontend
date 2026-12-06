@@ -8,12 +8,19 @@ import {
   Tooltip, ResponsiveContainer,
 } from 'recharts'
 
-function CustomTooltip({ active, payload, label, unit, language }) {
+const ranges = [
+  { label: 'range14', days: 14 },
+  { label: 'range30', days: 30 },
+  { label: 'range90', days: 90 },
+  { label: 'rangeAll', days: null },
+]
+
+function ChartReading({ active, payload, label, formatDate, formatReading }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-xl border border-line bg-surface px-3 py-2 text-ink shadow-sm">
-      <p className="mb-1 text-xs text-muted">{label}</p>
-      <p className="text-sm font-semibold text-accent"><bdi>{formatWeight(payload[0].value, language)} {unit}</bdi></p>
+    <div className="rounded-xl border border-v2-line bg-v2-surface px-3 py-2 text-v2-ink shadow-sm">
+      <p className="text-xs text-v2-muted">{formatDate(label)}</p>
+      <p className="mt-1 text-sm font-semibold text-v2-accent"><bdi>{formatReading(payload[0].value)}</bdi></p>
     </div>
   )
 }
@@ -21,99 +28,103 @@ function CustomTooltip({ active, payload, label, unit, language }) {
 export default function WeightChart({ petId, revision }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
-  const [data, setData] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [result, setResult] = useState(null)
   const [range, setRange] = useState(30)
-  const [error, setError] = useState('')
+  const locale = language === 'ur' ? 'ur-PK' : 'en-GB'
+  const formatDate = (date, options) => new Intl.DateTimeFormat(locale, options || { day: 'numeric', month: 'short' }).format(date)
+  const formatReading = weight => `${formatWeight(weight, language)} ${t('kg')}`
 
   useEffect(() => {
     const controller = new AbortController()
-    const from = new Date()
-    if (range !== null) from.setDate(from.getDate() - range)
-
-    apiFetch('/pets/' + petId + '/weights', { signal: controller.signal })
+    apiFetch(`/pets/${petId}/weights`, { signal: controller.signal })
       .then(({ data }) => {
-        if (controller.signal.aborted) return
-        const records = [...(data || [])]
-          .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-          .filter(item => range === null || new Date(item.createdAt) >= from)
-        setData(records.map(item => ({
-          weight: Number(item.weight),
-          date: new Date(item.createdAt).toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-GB', { month: 'short', day: 'numeric' }),
-        })))
+        if (!controller.signal.aborted) setResult({ petId, revision, data })
       })
       .catch(error => {
-        if (!controller.signal.aborted) setError(error.message)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
+        if (!controller.signal.aborted) setResult({ petId, revision, error: error.message })
       })
     return () => controller.abort()
-  }, [petId, range, language, revision])
+  }, [petId, revision])
 
-  const ranges = [
-    { label: 'range14', days: 14 },
-    { label: 'range30', days: 30 },
-    { label: 'range90', days: 90 },
-    { label: 'rangeAll', days: null },
-  ]
+  const ready = result?.petId === petId && result?.revision === revision
+  const from = new Date()
+  if (range !== null) from.setDate(from.getDate() - range)
+  const data = (ready ? result.data ?? [] : [])
+    .map(item => ({ id: item.id, date: Date.parse(item.createdAt), weight: Number(item.weight) }))
+    .filter(item => range === null || item.date >= from.getTime())
+    .sort((a, b) => a.date - b.date)
   const trend = data.length >= 2 ? data.at(-1).weight - data[0].weight : null
 
   return (
-    <section className="min-w-0 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="min-w-0 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[17px] font-semibold text-ink max-md:text-base">{t('weightHistory')}</h3>
-          {trend !== null && <p className="mt-1 text-xs text-muted">
+          <h2 className="v2-heading">{t('weightHistory')}</h2>
+          {trend !== null && <p className="mt-1 text-xs text-v2-muted">
             <bdi>{trend > 0 ? '↑' : trend < 0 ? '↓' : '→'} {formatWeight(Math.abs(trend), language)} {t('overPeriod')}</bdi>
           </p>}
         </div>
-        <div className="flex max-w-full flex-wrap gap-1 rounded-control border border-line bg-canvas p-1" role="group" aria-label={t('chartRange')}>
+        <div className="flex max-w-full flex-wrap rounded-[var(--leonis-radius-full)] border border-v2-line bg-v2-canvas p-1"
+          role="group" aria-label={t('chartRange')}>
           {ranges.map(item => (
-            <button type="button" key={item.label} aria-pressed={range === item.days}
-              className="min-h-11 min-w-11 cursor-pointer rounded-[10px] px-3 text-xs font-medium text-muted
-                transition-colors hover:text-ink aria-pressed:bg-surface aria-pressed:text-accent aria-pressed:shadow-sm"
-              onClick={() => {
-                if (range === item.days) return
-                setLoading(true)
-                setError('')
-                setRange(item.days)
-              }}>{t(item.label)}</button>
+            <button key={item.label} type="button" aria-pressed={range === item.days} onClick={() => setRange(item.days)}
+              className="min-h-11 min-w-11 cursor-pointer rounded-full px-3 text-xs font-medium text-v2-muted hover:text-v2-ink
+                aria-pressed:bg-v2-selected aria-pressed:text-v2-selected-ink"
+            >{t(item.label)}</button>
           ))}
         </div>
       </div>
-      {error && <p role="alert" className="rounded-lg border-s-[3px] border-rose-700 bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
-      {loading ? <p role="status" className="grid h-56 place-items-center text-sm text-muted">{t('load')}</p>
-        : data.length < 2 ? <p className="grid h-56 place-items-center rounded-xl border border-dashed border-line bg-canvas p-6 text-center text-sm text-muted">{t('chartHint')}</p>
-        : (
-          <div className="h-56 min-w-0 text-muted" dir="ltr" role="group" aria-label={t('weightHistory')}>
+      {!ready ? <p role="status" className="grid min-h-48 place-items-center text-sm text-v2-muted">{t('load')}</p>
+        : result.error ? <p role="alert" className="rounded-xl bg-v2-danger-surface p-4 text-sm text-v2-danger">{result.error}</p>
+        : data.length === 0 ? <p className="grid min-h-48 place-items-center rounded-xl border border-dashed border-v2-line bg-v2-canvas p-5 text-center text-sm text-v2-muted">{t('noWeights')}</p>
+        : data.length === 1 ? (
+          <p className="grid min-h-36 content-center gap-1 rounded-xl border border-v2-line bg-v2-canvas px-4 text-center text-v2-muted">
+            <time className="text-sm" dateTime={new Date(data[0].date).toISOString()}>{formatDate(data[0].date, { dateStyle: 'medium' })}</time>
+            <strong className="text-2xl text-v2-ink tabular-nums"><bdi>{formatReading(data[0].weight)}</bdi></strong>
+          </p>
+        ) : (
+          <div className="h-55 min-w-0 text-v2-muted" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor" />
-                <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor"
-                  domain={['dataMin - 0.5', 'dataMax + 0.5']} tickFormatter={value => formatWeight(value, language) + ' ' + t('kg')} />
-                <Tooltip content={<CustomTooltip unit={t('kg')} language={language} />} />
-                <Line type="monotone" dataKey="weight" stroke="var(--color-accent)" strokeWidth={2}
-                  dot={{ fill: 'var(--color-accent)', r: 3, strokeWidth: 0 }}
-                  activeDot={{ r: 5, fill: 'var(--color-accent)', strokeWidth: 0 }} isAnimationActive={false} />
+              <LineChart data={data} margin={{ top: 10, right: 14, left: 0, bottom: 0 }} aria-label={t('weightHistory')}>
+                <CartesianGrid strokeDasharray="3 4" stroke="var(--leonis-border)" vertical={false} />
+                <XAxis dataKey="date" type="number" scale="time" domain={['dataMin', 'dataMax']}
+                  tickFormatter={date => formatDate(date)} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor" />
+                <YAxis width={60} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor"
+                  domain={[value => Math.max(0, value - 0.2), value => value + 0.2]} tickFormatter={formatReading} />
+                <Tooltip content={<ChartReading formatDate={formatDate} formatReading={formatReading} />} />
+                <Line type="linear" dataKey="weight" stroke="var(--leonis-accent-text)" strokeWidth={2}
+                  dot={{ fill: 'var(--leonis-surface)', stroke: 'var(--leonis-accent-text)', r: 3, strokeWidth: 1.5 }}
+                  activeDot={{ r: 5, fill: 'var(--leonis-accent-text)', strokeWidth: 0 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         )}
-      {!loading && data.length >= 2 && (
-        <dl className="grid grid-cols-3 gap-3 border-t border-line pt-4 text-center">
-          {[
-            { label: 'lowest', value: Math.min(...data.map(item => item.weight)) },
-            { label: 'average', value: data.reduce((sum, item) => sum + item.weight, 0) / data.length },
-            { label: 'highest', value: Math.max(...data.map(item => item.weight)) },
-          ].map(item => (
-            <div key={item.label} className="min-w-0">
-              <dt className="text-xs text-muted">{t(item.label)}</dt>
-              <dd className="mt-2 wrap-anywhere text-sm font-semibold text-ink"><bdi>{formatWeight(item.value, language)} {t('kg')}</bdi></dd>
-            </div>
-          ))}
-        </dl>
+      {data.length >= 2 && (
+        <>
+          <dl className="grid grid-cols-3 gap-2 border-t border-v2-line pt-3 text-center">
+            {[
+              { label: 'lowest', value: Math.min(...data.map(item => item.weight)) },
+              { label: 'average', value: data.reduce((sum, item) => sum + item.weight, 0) / data.length },
+              { label: 'highest', value: Math.max(...data.map(item => item.weight)) },
+            ].map(item => (
+              <div key={item.label} className="min-w-0">
+                <dt className="text-xs text-v2-muted">{t(item.label)}</dt>
+                <dd className="mt-1 text-sm font-semibold wrap-anywhere tabular-nums"><bdi>{formatReading(item.value)}</bdi></dd>
+              </div>
+            ))}
+          </dl>
+          <details>
+            <summary className="min-h-11 cursor-pointer rounded-lg py-3 text-sm font-medium text-v2-accent">{t('weightData')}</summary>
+            <ul className="divide-y divide-v2-line border-y border-v2-line text-sm">
+              {data.map(item => (
+                <li key={item.id} className="flex flex-wrap justify-between gap-2 py-3">
+                  <time dateTime={new Date(item.date).toISOString()}>{formatDate(item.date, { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                  <bdi>{formatReading(item.weight)}</bdi>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </>
       )}
     </section>
   )
