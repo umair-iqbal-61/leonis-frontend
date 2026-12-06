@@ -1,17 +1,22 @@
 import { formatWeight } from '../../lib/weight'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from '../../lib/api'
 
-export default function WeightLog({ petId, onChange }) {
+export default function WeightLog({ petId, onChange, startAdding = false }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [logs, setLogs] = useState([])
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState({ weight: '', notes: '' })
   const [adding, setAdding] = useState(false)
-  const [showForm, setShowForm] = useState(false)
+  const [showForm, setShowForm] = useState(startAdding)
+  const firstField = useRef(null)
+
+  useEffect(() => {
+    if (showForm) firstField.current?.focus()
+  }, [showForm])
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
 
@@ -140,7 +145,7 @@ export default function WeightLog({ petId, onChange }) {
               [&_:is(input:not([type='checkbox']),select,textarea)]:leading-[1.5] [&_textarea]:resize-y [&_textarea]:min-h-26
               mb-6 p-5 border border-line rounded-2xl max-md:py-4 max-md:px-3">
           <label className="grid gap-2 min-w-0 text-[14px] font-medium">{t('weightKg')}
-            <input className={inputClass} type="number" step="any" min="0"
+            <input ref={firstField} className={inputClass} type="number" step="any" min="0"
             value={form.weight}
             onChange={e => setForm(f => ({ ...f, weight: e.target.value }))} required />
           </label>

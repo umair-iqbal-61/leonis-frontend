@@ -5,14 +5,14 @@ import { apiFetch } from '../../lib/api'
 
 const mealFields = meal => ({ name: meal?.name ?? '', amount: meal?.amount ?? '', notes: meal?.notes ?? '' })
 
-export default function MealLog({ petId }) {
+export default function MealLog({ petId, startAdding = false }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [meals, setMeals] = useState([])
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState(() => mealFields())
   const [adding, setAdding] = useState(false)
-  const [showForm, setShowForm] = useState(false)
+  const [showForm, setShowForm] = useState(startAdding)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(null)
   const firstField = useRef(null)

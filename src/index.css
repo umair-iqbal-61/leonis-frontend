@@ -443,3 +443,33 @@
     background: var(--leonis-surface-muted);
   }
 }
+
+@layer utilities {
+  .v2-profile [data-reminder-switch]::before {
+    border: 1px solid var(--leonis-border-control);
+    background: var(--leonis-surface-muted);
+  }
+
+  .v2-profile [data-reminder-switch] span { background: var(--leonis-border-control); }
+
+  .v2-profile [data-reminder-switch][aria-checked="true"]::before {
+    border-color: var(--leonis-primary);
+    background: var(--leonis-primary);
+  }
+
+  .v2-profile [data-reminder-switch][aria-checked="true"] span { background: var(--leonis-on-primary); }
+
+  .v2-profile button.bg-violet-600[aria-pressed="true"] {
+    background: var(--leonis-selected);
+    color: var(--leonis-selected-text);
+  }
+
+  .v2-profile a.text-violet-700 { color: var(--leonis-accent-text); }
+
+  @media (forced-colors: active) {
+    .v2-profile [data-reminder-switch]::before { border-color: ButtonText; }
+    .v2-profile [data-reminder-switch] span { forced-color-adjust: none; background: ButtonText; }
+    .v2-profile [data-reminder-switch][aria-checked="true"]::before { forced-color-adjust: none; background: Highlight; }
+    .v2-profile [data-reminder-switch][aria-checked="true"] span { background: HighlightText; }
+  }
+}

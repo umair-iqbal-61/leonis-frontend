@@ -14,14 +14,22 @@ import VetVisits from '../../components/tracking/VetVisits'
 import VaccinationRecords from '../../components/tracking/VaccinationRecords'
 import Reminders from '../../components/tracking/Reminders'
 import PhotoGallery from '../../components/tracking/PhotoGallery'
+import PetProfileActions from '../../components/PetProfileActions'
+import PetRecentRecords from '../../components/PetRecentRecords'
 import PetImage from '../../components/PetImage'
 import WorkspaceIcon from '../../components/WorkspaceIcon'
 
 const Chat = lazy(() => import('../../components/Chat'))
 const WeightChart = lazy(() => import('../../components/tracking/WeightChart'))
 
-const careViews = ['Meals', 'Weight', 'Vet Visits', 'vaccinations']
+const careViews = [
+  { tab: 'Meals', icon: 'meal', tint: 'bg-v2-honey text-v2-ink' },
+  { tab: 'Weight', icon: 'scale', tint: 'bg-v2-lavender text-v2-lavender-ink' },
+  { tab: 'Vet Visits', icon: 'vet', tint: 'bg-v2-honey text-v2-ink' },
+  { tab: 'vaccinations', icon: 'vaccine', tint: 'bg-v2-lavender text-v2-lavender-ink' },
+]
 const careSections = ['Meals', 'Weight', 'Chart', 'Vet Visits', 'vaccinations']
+const sectionIcons = { Reminders: 'reminders', Photos: 'photo', 'AI Chat': 'spark', guide: 'book' }
 const otherSections = ['quality', 'Reminders', 'Photos', 'AI Chat', 'guide']
 
 export default function PetDetail() {
@@ -39,6 +47,7 @@ function PetProfile({ id }) {
   const [attempt, setAttempt] = useState(0)
   const [uploading, setUploading] = useState(false)
   const [activeTab, setActiveTab] = useState('Overview')
+  const [startAdding, setStartAdding] = useState(false)
   const [weightRevision, setWeightRevision] = useState(0)
   const avatarRef = useRef()
   const contentRef = useRef(null)
@@ -117,8 +126,13 @@ function PetProfile({ id }) {
     { label: 'weight', value: pet.weight != null ? `${formatWeight(pet.weight, language)} ${t('kg')}` : t('missing') },
   ]
 
-  function openRecord(tab) {
+  function selectRecord(tab, add = false) {
+    setStartAdding(add)
     setActiveTab(tab)
+  }
+
+  function openRecord(tab, add = false) {
+    selectRecord(tab, add)
     contentRef.current?.focus()
   }
 
@@ -131,9 +145,9 @@ function PetProfile({ id }) {
 
       {error && <p role="alert" className="rounded-xl border border-v2-line bg-v2-danger-surface px-4 py-3 text-v2-danger wrap-anywhere">{error}</p>}
 
-      <header className="grid min-w-0 grid-cols-[min(35%,7.5rem)_minmax(0,1fr)] items-center gap-4 rounded-3xl border border-v2-line bg-v2-surface p-4
-        sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-x-6 sm:p-5 xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] xl:p-6">
-        <div className="relative aspect-square self-start overflow-hidden rounded-2xl bg-v2-honey sm:row-span-2 sm:aspect-[4/3] sm:self-center xl:row-span-1">
+      <header className="grid min-w-0 grid-cols-[min(36%,7.5rem)_minmax(0,1fr)] items-center gap-3 rounded-3xl border border-v2-line bg-[color-mix(in_srgb,var(--leonis-honey)_65%,var(--leonis-surface))] p-3 shadow-(--leonis-shadow-sm)
+        sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-x-6 sm:p-3 xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_auto] xl:gap-x-8 xl:pe-6">
+        <div className="relative aspect-square self-start overflow-hidden rounded-2xl rounded-ee-3xl bg-v2-surface sm:row-span-2 sm:aspect-[4/3] sm:self-center xl:row-span-1">
           <PetImage src={pet.avatarUrl} alt={pet.name} loading="eager" />
           <button type="button" onClick={() => avatarRef.current?.click()} disabled={uploading}
             className="absolute end-2 bottom-2 grid size-11 cursor-pointer place-items-center rounded-full border border-v2-control bg-v2-raised text-v2-ink hover:bg-v2-muted-surface focus-visible:outline-offset-0"
@@ -145,10 +159,13 @@ function PetProfile({ id }) {
 
         <div className="grid min-w-0 gap-3 sm:gap-4">
           <div>
-            <h1 className="v2-title wrap-anywhere"><bdi>{pet.name}</bdi></h1>
-            <p className="mt-1 text-sm text-v2-muted wrap-anywhere">
-              {t(pet.species)}{pet.breed && <> · <bdi>{pet.breed}</bdi></>}
-            </p>
+            <h1 className="v2-title wrap-anywhere xl:text-(length:--leonis-type-greeting) xl:leading-(--leonis-leading-greeting)"><bdi>{pet.name}</bdi></h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-v2-surface px-2.5 py-1 font-medium">
+                <WorkspaceIcon name="pets" className="size-4 shrink-0 text-v2-accent" />{t(pet.species)}
+              </span>
+              {pet.breed && <bdi className="text-v2-muted wrap-anywhere">{pet.breed}</bdi>}
+            </div>
           </div>
           <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm tabular-nums sm:gap-x-7">
             {details.map(({ label: key, value }) => (
@@ -156,37 +173,38 @@ function PetProfile({ id }) {
             ))}
           </dl>
         </div>
-        <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-v2-line pt-2 sm:col-span-1 sm:border-t-0 sm:pt-0 xl:w-fit xl:flex-col xl:items-end xl:gap-y-0">
-          <Link to={`/pets/${id}/edit`} className="v2-primary text-sm">{t('editProfile')}</Link>
-          {pet.avatarUrl && <button type="button" disabled={uploading} onClick={handleAvatarRemoval}
-            className="min-h-11 cursor-pointer rounded-lg text-sm font-medium text-v2-muted hover:text-v2-ink hover:underline">{t('removeAvatar')}</button>}
-          <button type="button" onClick={handleDelete}
-            className="min-h-11 cursor-pointer rounded-lg text-sm font-medium text-v2-danger hover:underline">{t('deleteAnimal')}</button>
+        <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 sm:col-span-1">
+          <Link to={`/pets/${id}/edit`} className="v2-primary text-sm">
+            <WorkspaceIcon name="edit" className="size-4 shrink-0" />{t('editProfile')}
+          </Link>
+          <PetProfileActions t={t} hasPhoto={Boolean(pet.avatarUrl)} uploading={uploading}
+            onRemovePhoto={handleAvatarRemoval} onDelete={handleDelete} />
         </div>
         {uploading && <p role="status" className="col-span-full text-sm text-v2-muted">{t('saving')}</p>}
       </header>
 
-      <div className="grid min-w-0 gap-2 lg:hidden">
+      <div className="grid min-w-0 gap-2 xl:hidden">
         <label htmlFor="record-section" className="text-sm font-semibold">{t('records')}</label>
         <select id="record-section" className="min-h-11 w-full rounded-xl border border-v2-control bg-v2-surface px-3 text-base"
-          value={activeTab} onChange={event => setActiveTab(event.target.value)}>
+          value={activeTab} onChange={event => selectRecord(event.target.value)}>
           {visibleTabs.map(tab => <option key={tab} value={tab}>{label(tab)}</option>)}
         </select>
       </div>
-      <nav aria-label={t('records')} className="hidden flex-wrap gap-1 rounded-2xl border border-v2-line bg-v2-surface p-2 lg:flex">
+      <nav aria-label={t('records')} className="hidden flex-wrap gap-1 rounded-2xl border border-v2-line bg-v2-surface p-2 xl:flex">
         {['Overview', 'careRecords', ...extras].map(tab => tab === 'careRecords' ? (
           <select key={tab} aria-label={t('careRecords')} aria-controls="record-content"
             value={careSections.includes(activeTab) ? activeTab : ''}
-            onChange={event => setActiveTab(event.target.value)}
+            onChange={event => selectRecord(event.target.value)}
             className="min-h-11 max-w-full cursor-pointer rounded-xl border border-v2-control bg-v2-surface px-3 text-sm font-medium text-v2-ink">
             <option value="" disabled>{t('careRecords')}</option>
             {careSections.map(view => <option key={view} value={view}>{label(view)}</option>)}
           </select>
         ) : (
           <button key={tab} type="button" aria-pressed={activeTab === tab} aria-controls="record-content"
-            onClick={() => setActiveTab(tab)}
-            className="min-h-11 cursor-pointer rounded-xl px-3 text-sm font-medium text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink
+            onClick={() => selectRecord(tab)}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm font-medium text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink
               aria-pressed:bg-v2-selected aria-pressed:font-semibold aria-pressed:text-v2-selected-ink">
+            {sectionIcons[tab] && <WorkspaceIcon name={sectionIcons[tab]} className="size-4 shrink-0" />}
             {label(tab)}
           </button>
         ))}
@@ -199,18 +217,18 @@ function PetProfile({ id }) {
             <div className="grid min-w-0 gap-(--leonis-grid-gap) xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
               <div className="v2-panel">
                 <Suspense fallback={<p role="status" className="min-h-60 text-v2-muted">{t('load')}</p>}>
-                  <WeightChart petId={id} revision={weightRevision} />
+                  <WeightChart petId={id} revision={weightRevision} compact />
                 </Suspense>
               </div>
               <div className="grid min-w-0 content-start gap-(--leonis-grid-gap)">
                 <section className="v2-panel grid content-start gap-3">
-                  <h2 className="v2-heading">{t('careRecords')}</h2>
+                  <h2 className="v2-heading flex items-center gap-2.5"><WorkspaceIcon name="records" className="size-6 shrink-0 text-v2-accent" />{t('careRecords')}</h2>
                   <ul className="divide-y divide-v2-line">
-                    {careViews.map(tab => (
+                    {careViews.map(({ tab, icon, tint }) => (
                       <li key={tab}>
                         <button type="button" onClick={() => openRecord(tab)}
                           className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-1 py-2 text-start text-sm font-medium hover:bg-v2-muted-surface">
-                          <WorkspaceIcon name={tab === 'Weight' ? 'chart' : 'records'} className="size-4 shrink-0 text-v2-accent" />
+                          <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tint}`}><WorkspaceIcon name={icon} className="size-5" /></span>
                           <span className="grow">{label(tab)}</span>
                           <WorkspaceIcon name="arrow" className="size-4 shrink-0 text-v2-accent rtl:rotate-180" />
                         </button>
@@ -219,26 +237,22 @@ function PetProfile({ id }) {
                   </ul>
                   <button type="button" onClick={() => openRecord('quality')}
                     className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-v2-lavender px-3 text-start text-sm font-semibold text-v2-lavender-ink hover:underline">
-                    {t('quality')}<WorkspaceIcon name="arrow" className="size-4 shrink-0 rtl:rotate-180" />
+                    <WorkspaceIcon name="quality" /><span className="grow">{t('quality')}</span><WorkspaceIcon name="arrow" className="size-4 shrink-0 rtl:rotate-180" />
                   </button>
                 </section>
-                {pet.notes && <section className="v2-panel">
-                  <h2 className="v2-heading">{t('notes')}</h2>
-                  <p dir="auto" className="mt-2 whitespace-pre-wrap text-sm text-v2-muted wrap-anywhere">{pet.notes}</p>
-                </section>}
               </div>
             </div>
-            <div className="grid min-w-0 gap-(--leonis-grid-gap) xl:grid-cols-2">
-              <div className="v2-panel"><MealLog petId={id} /></div>
-              <div className="v2-panel"><WeightLog petId={id} onChange={refreshWeightChart} /></div>
-              <div className="v2-panel"><VetVisits petId={id} /></div>
-              <div className="v2-panel"><Reminders petId={id} /></div>
-              <div className="v2-panel xl:col-span-2"><PhotoGallery petId={id} /></div>
+            <div className="grid min-w-0 items-start gap-(--leonis-grid-gap) xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+              <PetRecentRecords petId={id} language={language} onAdd={tab => openRecord(tab, true)} />
+              {pet.notes && <section className="v2-panel shadow-(--leonis-shadow-sm)">
+                <h2 className="v2-heading flex items-center gap-2.5"><WorkspaceIcon name="records" className="size-6 shrink-0 text-v2-accent" />{t('notes')}</h2>
+                <p dir="auto" className="mt-3 rounded-xl bg-v2-muted-surface p-3 whitespace-pre-wrap text-sm text-v2-muted wrap-anywhere">{pet.notes}</p>
+              </section>}
             </div>
           </>
         )}
-        {activeTab === 'Meals' && <MealLog petId={id} />}
-        {activeTab === 'Weight' && <WeightLog petId={id} onChange={refreshWeightChart} />}
+        {activeTab === 'Meals' && <MealLog petId={id} startAdding={startAdding} />}
+        {activeTab === 'Weight' && <WeightLog petId={id} startAdding={startAdding} onChange={refreshWeightChart} />}
         {activeTab === 'Chart' && (
           <Suspense fallback={<p role="status" className="min-h-60 text-v2-muted">{t('load')}</p>}>
             <WeightChart petId={id} revision={weightRevision} />

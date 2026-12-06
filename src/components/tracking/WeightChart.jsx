@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import WorkspaceIcon from '../WorkspaceIcon'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
 import { apiFetch } from '../../lib/api'
 import { formatWeight } from '../../lib/weight'
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid,
+  AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer,
 } from 'recharts'
 
@@ -25,7 +26,7 @@ function ChartReading({ active, payload, label, formatDate, formatReading }) {
   )
 }
 
-export default function WeightChart({ petId, revision }) {
+export default function WeightChart({ petId, revision, compact = false }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [result, setResult] = useState(null)
@@ -55,11 +56,29 @@ export default function WeightChart({ petId, revision }) {
     .sort((a, b) => a.date - b.date)
   const trend = data.length >= 2 ? data.at(-1).weight - data[0].weight : null
 
+  const statistics = data.length >= 2 && (
+    <dl className="grid grid-cols-3 gap-2 border-t border-v2-line pt-3 text-center">
+      {[
+        { label: 'lowest', value: Math.min(...data.map(item => item.weight)) },
+        { label: 'average', value: data.reduce((sum, item) => sum + item.weight, 0) / data.length },
+        { label: 'highest', value: Math.max(...data.map(item => item.weight)) },
+      ].map(item => (
+        <div key={item.label} className="min-w-0">
+          <dt className="text-xs text-v2-muted">{t(item.label)}</dt>
+          <dd className="mt-1 text-sm font-semibold wrap-anywhere tabular-nums"><bdi>{formatReading(item.value)}</bdi></dd>
+        </div>
+      ))}
+    </dl>
+  )
+
   return (
     <section className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="v2-heading">{t('weightHistory')}</h2>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h2 className="v2-heading flex items-center gap-2.5"><WorkspaceIcon name="chart" className="size-6 shrink-0 text-v2-accent" />{t('weightHistory')}</h2>
+            {data.length >= 2 && <span className="rounded-md bg-v2-muted-surface px-2 py-1 text-xs text-v2-muted">{t('kg')}</span>}
+          </div>
           {trend !== null && <p className="mt-1 text-xs text-v2-muted">
             <bdi>{trend > 0 ? '↑' : trend < 0 ? '↓' : '→'} {formatWeight(Math.abs(trend), language)} {t('overPeriod')}</bdi>
           </p>}
@@ -83,38 +102,29 @@ export default function WeightChart({ petId, revision }) {
             <strong className="text-2xl text-v2-ink tabular-nums"><bdi>{formatReading(data[0].weight)}</bdi></strong>
           </p>
         ) : (
-          <div className="h-55 min-w-0 text-v2-muted" dir="ltr">
+          <div className={`min-w-0 text-v2-muted ${compact ? 'h-38 sm:h-46' : 'h-48 sm:h-55'}`} dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data} margin={{ top: 10, right: 14, left: 0, bottom: 0 }} aria-label={t('weightHistory')}>
+              <AreaChart data={data} margin={{ top: 8, right: 14, left: 0, bottom: 0 }} aria-label={t('weightHistory')}>
                 <CartesianGrid strokeDasharray="3 4" stroke="var(--leonis-border)" vertical={false} />
-                <XAxis dataKey="date" type="number" scale="time" domain={['dataMin', 'dataMax']}
-                  tickFormatter={date => formatDate(date)} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor" />
-                <YAxis width={60} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="currentColor"
-                  domain={[value => Math.max(0, value - 0.2), value => value + 0.2]} tickFormatter={formatReading} />
+                <XAxis dataKey="date" type="number" scale="time" minTickGap={18} interval="preserveStartEnd" domain={['dataMin', 'dataMax']}
+                  tickFormatter={date => formatDate(date)} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} stroke="currentColor" />
+                <YAxis width={42} tickCount={4} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} stroke="currentColor"
+                  domain={[value => Math.max(0, value - 0.2), value => value + 0.2]} tickFormatter={value => formatWeight(value, language)} />
                 <Tooltip content={<ChartReading formatDate={formatDate} formatReading={formatReading} />} />
-                <Line type="linear" dataKey="weight" stroke="var(--leonis-accent-text)" strokeWidth={2}
+                <Area type="linear" dataKey="weight" baseValue="dataMin" stroke="var(--leonis-accent-text)" strokeWidth={2}
+                  fill="var(--leonis-accent)" fillOpacity={0.14}
                   dot={{ fill: 'var(--leonis-surface)', stroke: 'var(--leonis-accent-text)', r: 3, strokeWidth: 1.5 }}
                   activeDot={{ r: 5, fill: 'var(--leonis-accent-text)', strokeWidth: 0 }} isAnimationActive={false} />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
       {data.length >= 2 && (
         <>
-          <dl className="grid grid-cols-3 gap-2 border-t border-v2-line pt-3 text-center">
-            {[
-              { label: 'lowest', value: Math.min(...data.map(item => item.weight)) },
-              { label: 'average', value: data.reduce((sum, item) => sum + item.weight, 0) / data.length },
-              { label: 'highest', value: Math.max(...data.map(item => item.weight)) },
-            ].map(item => (
-              <div key={item.label} className="min-w-0">
-                <dt className="text-xs text-v2-muted">{t(item.label)}</dt>
-                <dd className="mt-1 text-sm font-semibold wrap-anywhere tabular-nums"><bdi>{formatReading(item.value)}</bdi></dd>
-              </div>
-            ))}
-          </dl>
+          {!compact && statistics}
           <details>
             <summary className="min-h-11 cursor-pointer rounded-lg py-3 text-sm font-medium text-v2-accent">{t('weightData')}</summary>
+            {compact && statistics}
             <ul className="divide-y divide-v2-line border-y border-v2-line text-sm">
               {data.map(item => (
                 <li key={item.id} className="flex flex-wrap justify-between gap-2 py-3">

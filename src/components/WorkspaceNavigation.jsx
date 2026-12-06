@@ -29,8 +29,8 @@ function NavigationLink({ item, rail, onClick }) {
       title={rail ? item.label : undefined}
       className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl text-sm font-medium
         ${rail ? 'justify-center xl:justify-start xl:px-3' : 'px-3'}
-        ${isActive ? 'bg-v2-selected text-v2-selected-ink font-semibold' : 'text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink'}`}>
-      <WorkspaceIcon name={item.icon} />
+        ${isActive ? 'bg-v2-selected text-v2-selected-ink font-semibold shadow-(--leonis-shadow-sm)' : 'text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink'}`}>
+      <WorkspaceIcon name={item.icon} className="size-5 shrink-0 text-v2-accent" />
       <span className={rail ? 'sr-only xl:not-sr-only' : ''}>{item.label}</span>
     </NavLink>
   )
@@ -95,14 +95,14 @@ export default function WorkspaceNavigation({ onLogout }) {
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-svh min-w-0 flex-col overflow-y-auto border-e border-v2-line bg-v2-surface px-2.5 py-5 md:flex xl:px-4 xl:py-7">
+      <aside className="sticky top-0 hidden h-svh min-w-0 flex-col overflow-y-auto border-e border-v2-line bg-v2-surface px-2.5 py-5 md:flex xl:px-4 xl:py-9">
         <div className="grid gap-3 xl:px-2">
           <Brand home={home} label={t('animalsHome')} rail />
           {menuButton('mx-auto grid size-11 cursor-pointer place-items-center rounded-xl text-v2-muted hover:bg-v2-muted-surface xl:hidden')}
         </div>
-        <nav aria-label={t('mainNavigation')} className="mt-5 flex grow flex-col gap-2 xl:mt-8">
+        <nav aria-label={t('mainNavigation')} className="mt-5 flex grow flex-col gap-2 xl:mt-11">
           {items.map(item => <NavigationLink key={item.path} item={item} rail />)}
-          <div className="mt-auto grid gap-2 border-t border-v2-line pt-4">
+          <div className="mt-auto grid gap-2 border-t border-v2-line pt-5">
             <div className="hidden xl:block"><WorkspaceSwitcher /></div>
             <NavigationLink item={settings} rail />
             {logoutButton(true)}

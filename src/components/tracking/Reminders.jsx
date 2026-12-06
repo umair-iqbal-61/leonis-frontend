@@ -320,7 +320,7 @@ export default function Reminders({ petId }) {
                   <button type="button" disabled={adding} onClick={() => openForm(r)}
                     className="rounded-control px-3 text-sm text-accent hover:bg-surface">{t('edit')}</button>
                   {/* Toggle */}
-                  <button type="button" disabled={adding} role="switch" aria-checked={r.isActive} aria-label={t('toggleReminder')}
+                  <button type="button" disabled={adding} data-reminder-switch role="switch" aria-checked={r.isActive} aria-label={t('toggleReminder')}
                     onClick={() => toggleActive(r)} className="relative flex-[0_0_44px] w-11 min-h-11 cursor-pointer before:absolute before:content-[''] before:start-[3px] before:top-3 before:w-9.5 before:h-5.5
               before:rounded-full before:bg-line aria-checked:before:bg-[#7c3aed] [&_span]:absolute [&_span]:start-1.5
               [&_span]:top-[15px] [&_span]:w-4 [&_span]:h-4 [&_span]:rounded-full [&_span]:bg-white

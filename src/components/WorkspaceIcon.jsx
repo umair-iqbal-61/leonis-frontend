@@ -12,13 +12,25 @@ const paths = {
   arrow: 'M4 12h15m-6-6 6 6-6 6',
   chart: 'M4 4v16h16M7 15l4-4 3 2 5-5',
   camera: 'M8 6l1-2h6l1 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm7.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z',
+  meal: 'M3 11c0-2 4-3 9-3s9 1 9 3-4 3-9 3-9-1-9-3Zm0 0 1.5 6c.5 1.4 3.5 2 7.5 2s7-.6 7.5-2l1.5-6',
+  scale: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 7a4 4 0 0 1 8 0m-4 0 1.5-2',
+  vaccine: 'm14 4 6 6m-2-4 2-2m-3 3 1 1-8 8-4 1 1-4 8-8M6 17l-3 4m7-8 2 2m0-4 2 2',
+  vet: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z',
+  edit: 'm13 6 5 5M4 20l1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19l-5 1Z',
+  more: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
+  chevron: 'm6 9 6 6 6-6',
+  quality: 'M12 3 4 6v5c0 4 3 7 8 10 5-3 8-6 8-10V6l-8-3Zm-4 9 3 3 5-5',
+  photo: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 12 5-5 4 4 3-3 6 6M16 8h.1',
+  spark: 'M12 2c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9ZM20 3v4m-2-2h4',
+  book: 'M12 6c-3-3-6-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2Zm0 0v15',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 7v5l3 2',
   records: 'M14 3H6v18h12V7l-4-4Zm0 0v5h4M9 12h6m-6 4h6',
 }
 
 export default function WorkspaceIcon({ name, className = 'size-5 shrink-0' }) {
   return (
     <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
-      <path d={paths[name]} />
+      <path d={paths[name]} strokeWidth={name === 'more' ? 2.6 : undefined} />
     </svg>
   )
 }
