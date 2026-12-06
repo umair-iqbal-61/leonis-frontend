@@ -19,6 +19,7 @@ export default function AddPet({ workspace = 'PETS' }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (loading) return
     setError('')
     try {
       setLoading(true)
@@ -41,15 +42,12 @@ export default function AddPet({ workspace = 'PETS' }) {
   }
 
   return (
-    <div className="animate-workspace-enter motion-reduce:animate-none max-w-170 mx-auto">
-      <button type="button" onClick={() => navigate(workspaceHome(workspace))} className="inline-flex items-center gap-2.5 min-h-11 mb-6 text-muted text-[14px] max-md:mb-4">
+    <div className="v2-care mx-auto max-w-170">
+      <button type="button" onClick={() => navigate(workspaceHome(workspace))} className="inline-flex items-center gap-2.5 min-h-11 w-fit rounded-lg text-sm text-v2-accent hover:underline">
         <span aria-hidden="true">{language === 'ur' ? '→' : '←'}</span> {t('back')}
       </button>
-      <div className="flex items-center justify-between gap-5 mb-8 [&_h1]:text-[clamp(28px,_4vw,_40px)] [&_h1]:leading-[1.2]
-              [&_h1]:font-[650] [&_h1]:tracking-[-1.4px] max-md:items-end max-md:gap-3 max-md:mb-6 max-md:[&_h1]:text-[30px]
-              max-md:[&_.primary-control]:px-3 max-md:[&_.primary-control]:whitespace-nowrap max-[360px]:items-start
-              max-[360px]:flex-col"><h1>{workspaceText(language, workspace === 'LIVESTOCK' ? 'addCattle' : 'addPet')}</h1></div>
-      {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
+      <h1 className="v2-title">{workspaceText(language, workspace === 'LIVESTOCK' ? 'addCattle' : 'addPet')}</h1>
+      {error && <p role="alert" className="v2-feedback">{error}</p>}
       <AnimalForm form={form} setForm={setForm} onSubmit={handleSubmit} busy={loading}
         onCancel={() => navigate(workspaceHome(workspace))} allowedSpecies={workspace === 'LIVESTOCK' ? livestockSpecies : petSpecies} />
     </div>

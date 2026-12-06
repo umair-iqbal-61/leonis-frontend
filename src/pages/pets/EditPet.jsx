@@ -1,3 +1,4 @@
+import { CareState } from '../../components/tracking/CareView'
 import AnimalForm from '../../components/AnimalForm'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
@@ -8,11 +9,17 @@ import { petSpecies, livestockSpecies } from '../../lib/workspace'
 
 export default function EditPet() {
   const { id } = useParams()
+  return <PetEditor key={id} id={id} />
+}
+
+function PetEditor({ id }) {
   const navigate = useNavigate()
   const { language } = useLanguage()
   const t = key => recordText(language, key)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState('')
   const [form, setForm] = useState({
     name: '', species: 'dog', breed: '',
@@ -20,9 +27,11 @@ export default function EditPet() {
   })
 
   useEffect(() => {
+    const controller = new AbortController()
     const fetchPet = async () => {
       try {
-        const { data } = await apiFetch(`/pets/${id}`, { method: 'GET' })
+        const { data } = await apiFetch(`/pets/${id}`, { signal: controller.signal })
+        if (controller.signal.aborted) return
         setForm({
           name: data.name || '',
           species: data.species || 'dog',
@@ -34,16 +43,19 @@ export default function EditPet() {
         })
         setLoading(false)
       } catch (error) {
+        if (controller.signal.aborted) return
         setError(error.message)
-        navigate('/dashboard')
+        setLoadFailed(true)
         setLoading(false)
       }
     }
     fetchPet()
-  }, [id, navigate])
+    return () => controller.abort()
+  }, [id, attempt])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (saving || loading || loadFailed) return
     setError('')
 
     try {
@@ -65,20 +77,23 @@ export default function EditPet() {
     }
   }
 
-  if (loading) return <p role="status" className="text-muted py-12 text-center">{t('load')}</p>
 
   return (
-    <div className="animate-workspace-enter motion-reduce:animate-none max-w-170 mx-auto">
-      <button type="button" onClick={() => navigate('/pets/' + id)} className="inline-flex items-center gap-2.5 min-h-11 mb-6 text-muted text-[14px] max-md:mb-4">
+    <div className="v2-care mx-auto max-w-170">
+      <button type="button" onClick={() => navigate('/pets/' + id)} className="inline-flex items-center gap-2.5 min-h-11 w-fit rounded-lg text-sm text-v2-accent hover:underline">
         <span aria-hidden="true">{language === 'ur' ? '→' : '←'}</span> {t('back')}
       </button>
-      <div className="flex items-center justify-between gap-5 mb-8 [&_h1]:text-[clamp(28px,_4vw,_40px)] [&_h1]:leading-[1.2]
-              [&_h1]:font-[650] [&_h1]:tracking-[-1.4px] max-md:items-end max-md:gap-3 max-md:mb-6 max-md:[&_h1]:text-[30px]
-              max-md:[&_.primary-control]:px-3 max-md:[&_.primary-control]:whitespace-nowrap max-[360px]:items-start
-              max-[360px]:flex-col"><h1>{t('editProfile')}</h1></div>
-      {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
-      <AnimalForm form={form} setForm={setForm} onSubmit={handleSubmit} busy={saving}
-        onCancel={() => navigate('/pets/' + id)} allowedSpecies={form.species === 'dairy-cattle' ? livestockSpecies : petSpecies} />
+      <h1 className="v2-title">{t('editProfile')}</h1>
+      {error && <p role="alert" className="v2-feedback">{error}</p>}
+      {loading && <CareState kind="loading">{t('load')}</CareState>}
+      {loadFailed && <button type="button" className="v2-action w-fit text-sm" onClick={() => {
+        setError('')
+        setLoadFailed(false)
+        setLoading(true)
+        setAttempt(value => value + 1)
+      }}>{t('tryAgain')}</button>}
+      {!loading && !loadFailed && <AnimalForm form={form} setForm={setForm} onSubmit={handleSubmit} busy={saving}
+        onCancel={() => navigate('/pets/' + id)} allowedSpecies={form.species === 'dairy-cattle' ? livestockSpecies : petSpecies} />}
     </div>
   )
 }

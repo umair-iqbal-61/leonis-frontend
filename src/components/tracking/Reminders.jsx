@@ -1,3 +1,5 @@
+import WorkspaceIcon from '../WorkspaceIcon'
+import { CareHeading, CareState } from './CareView'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
@@ -18,7 +20,7 @@ export default function Reminders({ petId }) {
   const t = key => recordText(language, key)
   const allAnimals = petId == null
   const path = allAnimals ? '/reminders?includeInactive=true' : `/pets/${petId}/reminders`
-  const Heading = allAnimals ? 'h1' : 'h3'
+  const Heading = allAnimals ? 'h1' : 'h2'
   const fieldId = useId()
   const [reminders, setReminders] = useState([])
   const [animals, setAnimals] = useState([])
@@ -160,26 +162,20 @@ export default function Reminders({ petId }) {
     }
   }
 
-  const inputClass = 'block w-full min-w-0 min-h-12 py-[11px] px-[13px] text-ink bg-canvas border border-line rounded-xl [font-family:inherit] text-[16px] font-normal leading-[1.5]'
+  const inputClass = 'v2-field'
 
   return (
-    <div className="min-w-0 [&_button]:min-w-11 [&_button]:min-h-11 [&_:is(input,select,textarea)]:max-w-full [&_.flex]:min-w-0">
-      <div className="flex items-center justify-between flex-wrap gap-3 mb-6 [&_h3]:text-ink [&_h3]:text-[17px] [&_h3]:font-semibold
-              [&_[role='alert']]:[flex-basis:100%] max-md:[&_h3]:text-[16px]">
-        <Heading className={allAnimals ? 'text-3xl font-semibold md:text-4xl' : 'font-semibold text-ink'}>{t('Reminders')}</Heading>
+    <div className="v2-care">
+      <CareHeading as={Heading} icon="reminders" title={t('Reminders')} description={t(allAnimals ? 'remindersAllIntro' : 'remindersPetIntro')}>
         <button type="button" disabled={adding || loading || loadFailed || (allAnimals && !animals.length)} onClick={() => openForm()}
-          className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none">
+          className="v2-primary text-sm">
           {t('addReminder')}
         </button>
-        {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
-      </div>
+      </CareHeading>
+      {error && <p role="alert" className="v2-feedback">{error}</p>}
 
       {notifStatus === 'default' && <Link to="/settings?section=preferences"
-        className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-v2-accent hover:underline">
         {t('enableNotifications')}
       </Link>}
 
@@ -187,25 +183,9 @@ export default function Reminders({ petId }) {
       {
         showForm && (
           <form onSubmit={handleSave} aria-label={t(editing ? 'editReminder' : 'addReminder')} aria-busy={adding}
-            className="grid gap-5 text-ink [&>label]:grid [&>label]:gap-2 [&>label]:min-w-0 [&>label]:text-[14px]
-              [&>label]:font-medium [&_:is(input:not([type='checkbox']),select,textarea)]:block
-              [&_:is(input:not([type='checkbox']),select,textarea)]:w-full
-              [&_:is(input:not([type='checkbox']),select,textarea)]:min-w-0
-              [&_:is(input:not([type='checkbox']),select,textarea)]:min-h-12
-              [&_:is(input:not([type='checkbox']),select,textarea)]:py-[11px]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:px-[13px]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:text-ink
-              [&_:is(input:not([type='checkbox']),select,textarea)]:bg-canvas
-              [&_:is(input:not([type='checkbox']),select,textarea)]:border
-              [&_:is(input:not([type='checkbox']),select,textarea)]:border-line
-              [&_:is(input:not([type='checkbox']),select,textarea)]:rounded-xl
-              [&_:is(input:not([type='checkbox']),select,textarea)]:[font-family:inherit]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:text-[16px]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:font-normal
-              [&_:is(input:not([type='checkbox']),select,textarea)]:leading-[1.5] [&_textarea]:resize-y [&_textarea]:min-h-26
-              mb-6 p-5 border border-line rounded-2xl max-md:py-4 max-md:px-3">
+            className="v2-editor">
             {allAnimals && (editing
-              ? <p className="text-sm text-muted"><bdi>{editing.pet.name}</bdi></p>
+              ? <p className="text-sm text-v2-muted"><bdi>{editing.pet.name}</bdi></p>
               : <label htmlFor={`${fieldId}-animal`}>{t('reminderAnimal')}
                 <select id={`${fieldId}-animal`} className={inputClass} value={form.animalId} required
                   onChange={event => setForm(current => ({ ...current, animalId: event.target.value }))}>
@@ -220,7 +200,7 @@ export default function Reminders({ petId }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label htmlFor={`${fieldId}-type`} className="text-xs text-muted mb-1 block">{t('type')}</label>
+                <label htmlFor={`${fieldId}-type`} className="text-xs text-v2-muted mb-1 block">{t('type')}</label>
                 <select id={`${fieldId}-type`} className={inputClass} value={form.type}
                   onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
                   {editing && !TYPES.includes(editing.type) && <option value={editing.type}>{t('other')}</option>}
@@ -230,49 +210,36 @@ export default function Reminders({ petId }) {
                 </select>
               </div>
               <div>
-                <label htmlFor={`${fieldId}-time`} className="text-xs text-muted mb-1 block">{t('time')}</label>
+                <label htmlFor={`${fieldId}-time`} className="text-xs text-v2-muted mb-1 block">{t('time')}</label>
                 <input className={inputClass} id={`${fieldId}-time`} type="time" value={form.remindAt}
                   onChange={e => setForm(f => ({ ...f, remindAt: e.target.value }))} required />
               </div>
             </div>
 
             {/* Day picker */}
-            <div>
-              <label className="text-xs text-muted mb-2 block">{t('repeat')}</label>
+            <fieldset disabled={adding}>
+              <legend className="mb-2 text-sm font-medium text-v2-muted">{t('repeat')}</legend>
               <div className="flex gap-1.5 flex-wrap">
                 <button type="button" aria-pressed={form.days.includes('daily')} onClick={() => toggleDay('daily')}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${form.days.includes('daily')
-                    ? 'bg-violet-600 text-white'
-                    : 'bg-surface border border-line text-muted'
-                    }`}>
+                  className="v2-action min-w-0 px-3 text-xs aria-pressed:border-v2-accent aria-pressed:bg-v2-selected aria-pressed:text-v2-selected-ink">
                   {t('daily')}
                 </button>
                 {ALL_DAYS.map(day => (
                   <button key={day} type="button" aria-pressed={form.days.includes(day) && !form.days.includes('daily')} onClick={() => toggleDay(day)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-colors ${form.days.includes(day) && !form.days.includes('daily')
-                      ? 'bg-violet-600 text-white'
-                      : 'bg-surface border border-line text-muted'
-                      }`}>
+                    className="v2-action min-w-0 px-3 text-xs aria-pressed:border-v2-accent aria-pressed:bg-v2-selected aria-pressed:text-v2-selected-ink">
                     {t(day)}
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="flex gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" disabled={adding} onClick={() => setShowForm(false)}
-                className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] flex-1 glass">
+                className="v2-action text-sm grow">
                 {t('cancel')}
               </button>
               <button type="submit" disabled={adding}
-                className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none flex-1">
+                className="v2-primary text-sm grow">
                 {adding ? t('saving') : t(editing ? 'save' : 'saveReminder')}
               </button>
             </div>
@@ -283,58 +250,55 @@ export default function Reminders({ petId }) {
       {/* Reminder list */}
       {
         loading ? (
-          <p role="status" className="text-sm text-muted">{t('load')}</p>
+          <CareState kind="loading">{t('load')}</CareState>
         ) : loadFailed ? (
           <div className="space-y-2">
-            <p role="alert" className="text-sm text-muted">{t('error')}</p>
-            <button type="button" className="text-sm font-semibold text-accent hover:underline" onClick={() => {
+            <CareState kind="error">{t('error')}</CareState>
+            <button type="button" className="text-sm font-semibold text-v2-accent hover:underline" onClick={() => {
               setLoadFailed(false)
               setLoading(true)
               setAttempt(current => current + 1)
             }}>{t('tryAgain')}</button>
           </div>
         ) : reminders.length === 0 ? (
-          <p className="text-sm text-muted text-center py-6">{t(allAnimals && !animals.length ? 'noReminderAnimals' : 'noReminders')}</p>
+          <CareState icon="reminders">{t(allAnimals && !animals.length ? 'noReminderAnimals' : 'noReminders')}</CareState>
         ) : (
           <ul className="grid gap-0" aria-label={t('Reminders')}>
             {reminders.map(r => (
               <li key={r.id}
-                className={`flex flex-wrap items-start justify-between gap-3 py-4.5 px-0 bg-transparent border-b border-line [&>div]:min-w-0 [&>div]:wrap-anywhere [&_p]:min-w-0 [&_p]:wrap-anywhere transition-opacity ${r.isActive ? 'opacity-100' : 'opacity-70'
-                  }`}>
-                <div className="flex items-center gap-3">
-
-                  <div>
-                    <p className="text-sm font-medium text-ink">{r.title}</p>
-                    {allAnimals && <Link className="inline-flex min-h-11 items-center text-sm text-accent hover:underline" to={`/pets/${r.petId}`}>
-                      <bdi>{r.pet.name}</bdi>
-                    </Link>}
-                    <p className="text-xs text-muted">
-                      {new Date(r.remindAt).toLocaleTimeString(language === 'ur' ? 'ur-PK' : 'en-GB', { hour: '2-digit', minute: '2-digit' })} ·{' '}
-                      {r.days.includes('daily')
-                        ? t('everyDay')
-                        : r.days.map(d => t(d)).join(', ')}
+                className="v2-row">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${r.isActive ? 'bg-v2-honey text-v2-ink' : 'bg-v2-muted-surface text-v2-muted'}`}>
+                    <WorkspaceIcon name={r.type === 'feeding' ? 'meal' : r.type === 'vet' ? 'vet' : 'reminders'} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-3">
+                      <p className="font-semibold text-v2-ink wrap-anywhere">{r.title}</p>
+                      {allAnimals && <Link className="inline-flex min-h-11 items-center text-sm text-v2-accent hover:underline" to={`/pets/${r.petId}`}>
+                        <bdi>{r.pet.name}</bdi>
+                      </Link>}
+                    </div>
+                    <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-v2-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <WorkspaceIcon name="clock" className="size-4 shrink-0" />
+                        <bdi>{new Date(r.remindAt).toLocaleTimeString(language === 'ur' ? 'ur-PK' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}</bdi>
+                      </span>
+                      <span className="rounded-md bg-v2-muted-surface px-2 py-0.5">
+                        {r.days.includes('daily') ? t('everyDay') : r.days.map(d => t(d)).join(', ')}
+                      </span>
                     </p>
                   </div>
                 </div>
                 <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
                   <button type="button" disabled={adding} onClick={() => openForm(r)}
-                    className="rounded-control px-3 text-sm text-accent hover:bg-surface">{t('edit')}</button>
+                    className="v2-action text-sm">{t('edit')}</button>
                   {/* Toggle */}
-                  <button type="button" disabled={adding} data-reminder-switch role="switch" aria-checked={r.isActive} aria-label={t('toggleReminder')}
-                    onClick={() => toggleActive(r)} className="relative flex-[0_0_44px] w-11 min-h-11 cursor-pointer before:absolute before:content-[''] before:start-[3px] before:top-3 before:w-9.5 before:h-5.5
-              before:rounded-full before:bg-line aria-checked:before:bg-[#7c3aed] [&_span]:absolute [&_span]:start-1.5
-              [&_span]:top-[15px] [&_span]:w-4 [&_span]:h-4 [&_span]:rounded-full [&_span]:bg-white
-              [&_span]:transition-[transform] [&_span]:duration-[150ms] [&_span]:ease-[ease]
-              aria-checked:[&_span]:translate-x-4 rtl:aria-checked:[&_span]:-translate-x-4">
+                  <button type="button" disabled={adding} data-reminder-switch role="switch" aria-checked={r.isActive} aria-label={`${t('toggleReminder')}: ${r.title}`}
+                    onClick={() => toggleActive(r)} className="v2-reminder-switch">
                     <span aria-hidden="true" />
                   </button>
                   <button type="button" disabled={adding} aria-label={t('remove')} onClick={() => handleDelete(r)}
-                    className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">
-                    ✕
-                  </button>
+                    className="v2-delete text-sm">{t('remove')}</button>
                 </div>
               </li>
             ))}

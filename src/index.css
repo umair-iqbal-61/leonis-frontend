@@ -353,7 +353,7 @@
     background-color var(--leonis-motion-fast) var(--leonis-ease);
 
   &:hover:not(:disabled) { background: var(--leonis-surface-muted); }
-  &:disabled { opacity: .65; cursor: wait; }
+
 }
 
 @utility v2-primary {
@@ -416,60 +416,134 @@
   }
 }
 
-/* Give existing record forms the profile palette while their own layouts stay reusable. */
 @layer utilities {
-  .v2-profile :is(button, a).bg-action {
-    border-color: var(--leonis-primary);
-    background: var(--leonis-primary);
-    color: var(--leonis-on-primary);
-    box-shadow: none;
-  }
-
-  .v2-profile :is(button, a).bg-action:hover:not(:disabled) {
-    border-color: var(--leonis-primary-hover);
-    background: var(--leonis-primary-hover);
-    transform: none;
-  }
-
-  .v2-profile :is(button, a, select).glass {
-    border-color: var(--leonis-border-control);
-    background: var(--leonis-surface);
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .v2-profile :is(button, a, select).glass:hover:not(:disabled) {
+  :is(.v2-action, .v2-primary, .v2-delete):disabled {
     background: var(--leonis-surface-muted);
+    border-color: var(--leonis-border-control);
+    color: var(--leonis-text-muted);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  .v2-care :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--leonis-focus);
+    outline-offset: 2px;
+  }
+
+  .v2-care form :is(input, select, textarea) { scroll-margin-block-start: 5rem; }
+}
+
+@utility v2-care {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 1rem;
+}
+
+@utility v2-field {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--leonis-target);
+  border: 1px solid var(--leonis-border-control);
+  border-radius: var(--leonis-radius-md);
+  background: var(--leonis-surface);
+  color: var(--leonis-text);
+  padding: .625rem .75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+
+  &::placeholder { color: var(--leonis-text-muted); }
+  &:disabled { background: var(--leonis-surface-muted); color: var(--leonis-text-muted); }
+}
+
+@utility v2-editor {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: var(--leonis-dialog-form);
+  padding: var(--leonis-panel-padding);
+  border: 1px solid var(--leonis-border);
+  border-radius: var(--leonis-radius-lg);
+  background: var(--leonis-canvas);
+
+  & label { display: grid; gap: .5rem; min-width: 0; font-size: .875rem; font-weight: 500; }
+  & :is(input:not([type='file']), select, textarea) { @apply v2-field; }
+  & textarea { min-height: 7rem; resize: vertical; }
+}
+
+@utility v2-feedback {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-inline-start: 3px solid var(--leonis-danger);
+  border-radius: var(--leonis-radius-sm);
+  background: var(--leonis-danger-bg);
+  color: var(--leonis-danger);
+  padding: .625rem .875rem;
+  font-size: .875rem;
+}
+
+@utility v2-row {
+  display: flex;
+  min-width: 0;
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border-bottom: 1px solid var(--leonis-border);
+  padding: .75rem 0;
+  overflow-wrap: anywhere;
+}
+
+@utility v2-delete {
+  @apply v2-action;
+  background: var(--leonis-danger-bg);
+  border-color: transparent;
+  color: var(--leonis-danger);
+
+  &:hover:not(:disabled) {
+    background: var(--leonis-danger-bg);
+    border-color: var(--leonis-danger);
   }
 }
 
-@layer utilities {
-  .v2-profile [data-reminder-switch]::before {
+@utility v2-reminder-switch {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 2px;
+    top: 10px;
+    height: 24px;
     border: 1px solid var(--leonis-border-control);
+    border-radius: 9999px;
     background: var(--leonis-surface-muted);
   }
 
-  .v2-profile [data-reminder-switch] span { background: var(--leonis-border-control); }
-
-  .v2-profile [data-reminder-switch][aria-checked="true"]::before {
-    border-color: var(--leonis-primary);
-    background: var(--leonis-primary);
+  & span {
+    position: absolute;
+    top: 14px;
+    inset-inline-start: 6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: var(--leonis-border-control);
   }
 
-  .v2-profile [data-reminder-switch][aria-checked="true"] span { background: var(--leonis-on-primary); }
-
-  .v2-profile button.bg-violet-600[aria-pressed="true"] {
-    background: var(--leonis-selected);
-    color: var(--leonis-selected-text);
-  }
-
-  .v2-profile a.text-violet-700 { color: var(--leonis-accent-text); }
+  &[aria-checked='true']::before { background: var(--leonis-primary); border-color: var(--leonis-primary); }
+  &[aria-checked='true'] span { background: var(--leonis-on-primary); inset-inline-start: 22px; }
+  &:disabled { cursor: wait; }
 
   @media (forced-colors: active) {
-    .v2-profile [data-reminder-switch]::before { border-color: ButtonText; }
-    .v2-profile [data-reminder-switch] span { forced-color-adjust: none; background: ButtonText; }
-    .v2-profile [data-reminder-switch][aria-checked="true"]::before { forced-color-adjust: none; background: Highlight; }
-    .v2-profile [data-reminder-switch][aria-checked="true"] span { background: HighlightText; }
+    &::before { border-color: ButtonText; }
+    & span { forced-color-adjust: none; background: ButtonText; }
+    &[aria-checked='true']::before { forced-color-adjust: none; background: Highlight; }
+    &[aria-checked='true'] span { background: HighlightText; }
   }
 }

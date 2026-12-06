@@ -33,7 +33,6 @@ export default function PetList({ workspace = 'PETS' }) {
   return (
     <section className="grid gap-6 md:gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4 relative isolate px-1 py-4 md:py-6">
-        {!livestock && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 -z-10 w-[46%] rounded-ss-[70%] rounded-ee-3xl bg-v2-honey opacity-35" />}
         <div>
           <h1 className="v2-title flex flex-wrap items-center gap-x-3 xl:text-(length:--leonis-type-greeting) xl:leading-(--leonis-leading-greeting)">
             {w(livestock ? 'yourCattle' : 'yourPets')}

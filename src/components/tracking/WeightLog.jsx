@@ -1,3 +1,5 @@
+import WorkspaceIcon from '../WorkspaceIcon'
+import { CareHeading, CareState } from './CareView'
 import { formatWeight } from '../../lib/weight'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
@@ -9,6 +11,8 @@ export default function WeightLog({ petId, onChange, startAdding = false }) {
   const t = key => recordText(language, key)
   const [logs, setLogs] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [form, setForm] = useState({ weight: '', notes: '' })
   const [adding, setAdding] = useState(false)
   const [showForm, setShowForm] = useState(startAdding)
@@ -40,14 +44,17 @@ export default function WeightLog({ petId, onChange, startAdding = false }) {
         if (!controller.signal.aborted) setLogs(data || [])
       })
       .catch(error => {
-        if (!controller.signal.aborted) setError(error.message)
+        if (!controller.signal.aborted) {
+          setError(error.message)
+          setLoadFailed(true)
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
       })
 
     return () => controller.abort()
-  }, [petId])
+  }, [petId, attempt])
 
   function openForm(log) {
     setEditingId(log?.id ?? null)
@@ -98,7 +105,7 @@ export default function WeightLog({ petId, onChange, startAdding = false }) {
     }
   }
 
-  const inputClass = 'block w-full min-w-0 min-h-12 py-[11px] px-[13px] text-ink bg-canvas border border-line rounded-xl [font-family:inherit] text-[16px] font-normal leading-[1.5]'
+  const inputClass = 'v2-field'
 
   const trend = logs.length >= 2
     ? Number(logs[0].weight) > Number(logs[1].weight) ? '↑'
@@ -106,44 +113,25 @@ export default function WeightLog({ petId, onChange, startAdding = false }) {
     : null
 
   return (
-    <div className="min-w-0 [&_button]:min-w-11 [&_button]:min-h-11 [&_:is(input,select,textarea)]:max-w-full [&_.flex]:min-w-0">
-      <div className="flex items-center justify-between flex-wrap gap-3 mb-6 [&_h3]:text-ink [&_h3]:text-[17px] [&_h3]:font-semibold
-              [&_[role='alert']]:[flex-basis:100%] max-md:[&_h3]:text-[16px]">
-        <h3 className="font-semibold text-ink">
-          {t('weightLog')}{trend && (
-            <span className="ms-1 text-sm text-accent">{trend}</span>
-          )}
-        </h3>
+    <div className="v2-care">
+      <CareHeading icon="scale" title={t('weightLog')}>
+        {trend && <span className="text-sm text-v2-muted" aria-hidden="true">{trend}</span>}
         <button disabled={adding} onClick={() => openForm()}
-          className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none">
+          className="v2-primary text-sm">
           {t('logWeight')}
         </button>
-        {error && <p role="alert" className="border-s-[3px] border-[#be123c] py-3 px-4 mb-6 text-[#a52940] bg-[#fff1f2] rounded-lg wrap-anywhere dark:bg-[#411b29] dark:text-[#fecdd3]">{error}</p>}
-      </div>
+      </CareHeading>
+      {error && <p role="alert" className="v2-feedback">{error}</p>}
+      {loadFailed && <button type="button" className="v2-action w-fit text-sm" onClick={() => {
+        setError('')
+        setLoadFailed(false)
+        setLoading(true)
+        setAttempt(value => value + 1)
+      }}>{t('tryAgain')}</button>}
 
       {showForm && (
-        <form onSubmit={handleSave} aria-label={t(editingId ? 'editWeight' : 'logWeight')}
-          className="grid gap-5 text-ink [&>label]:grid [&>label]:gap-2 [&>label]:min-w-0 [&>label]:text-[14px]
-              [&>label]:font-medium [&_:is(input:not([type='checkbox']),select,textarea)]:block
-              [&_:is(input:not([type='checkbox']),select,textarea)]:w-full
-              [&_:is(input:not([type='checkbox']),select,textarea)]:min-w-0
-              [&_:is(input:not([type='checkbox']),select,textarea)]:min-h-12
-              [&_:is(input:not([type='checkbox']),select,textarea)]:py-[11px]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:px-[13px]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:text-ink
-              [&_:is(input:not([type='checkbox']),select,textarea)]:bg-canvas
-              [&_:is(input:not([type='checkbox']),select,textarea)]:border
-              [&_:is(input:not([type='checkbox']),select,textarea)]:border-line
-              [&_:is(input:not([type='checkbox']),select,textarea)]:rounded-xl
-              [&_:is(input:not([type='checkbox']),select,textarea)]:[font-family:inherit]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:text-[16px]
-              [&_:is(input:not([type='checkbox']),select,textarea)]:font-normal
-              [&_:is(input:not([type='checkbox']),select,textarea)]:leading-[1.5] [&_textarea]:resize-y [&_textarea]:min-h-26
-              mb-6 p-5 border border-line rounded-2xl max-md:py-4 max-md:px-3">
+        <form onSubmit={handleSave} aria-label={t(editingId ? 'editWeight' : 'logWeight')} aria-busy={adding}
+          className="v2-editor">
           <label className="grid gap-2 min-w-0 text-[14px] font-medium">{t('weightKg')}
             <input ref={firstField} className={inputClass} type="number" step="any" min="0"
             value={form.weight}
@@ -153,20 +141,13 @@ export default function WeightLog({ petId, onChange, startAdding = false }) {
             <input className={inputClass}
             value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button type="button" disabled={adding} onClick={() => setShowForm(false)}
-              className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] flex-1 glass">
+              className="v2-action text-sm grow">
               {t('cancel')}
             </button>
             <button type="submit" disabled={adding}
-              className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none flex-1">
+              className="v2-primary text-sm grow">
               {adding ? t('saving') : t('save')}
             </button>
           </div>
@@ -174,34 +155,30 @@ export default function WeightLog({ petId, onChange, startAdding = false }) {
       )}
 
       {loading ? (
-        <p className="text-sm text-muted">{t('load')}</p>
+        <CareState kind="loading">{t('load')}</CareState>
       ) : logs.length === 0 ? (
-        <p className="text-sm text-muted text-center py-6">{t('noWeights')}</p>
+        !error && <CareState icon="scale">{t('noWeights')}</CareState>
       ) : (
-        <div className="grid gap-0">
+        <ul className="grid">
           {logs.map(log => (
-            <div key={log.id}
-              className="flex items-start justify-between gap-3 py-4.5 px-0 bg-transparent border-b border-line [&>div]:min-w-0 [&>div]:wrap-anywhere [&_p]:min-w-0 [&_p]:wrap-anywhere">
-              <div>
-                <p className="text-sm font-medium text-ink"><bdi>{formatWeight(log.weight, language)} {t('kg')}</bdi></p>
-                <p className="text-xs text-muted">
+            <li key={log.id}
+              className="v2-row">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-v2-lavender text-v2-lavender-ink"><WorkspaceIcon name="scale" /></span>
+              <div className="min-w-0 grow">
+                <p className="text-sm font-semibold text-v2-ink"><bdi>{formatWeight(log.weight, language)} {t('kg')}</bdi></p>
+                <p className="text-sm text-v2-muted">
                   {new Date(log.createdAt).toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-GB', { dateStyle: 'medium' })}
                 </p>
-                {log.notes && <p className="text-xs text-muted mt-0.5">{log.notes}</p>}
+                {log.notes && <p className="text-sm text-v2-muted mt-0.5">{log.notes}</p>}
               </div>
               <div className="flex flex-wrap justify-end gap-1">
-              <button type="button" disabled={adding} onClick={() => openForm(log)} className="rounded-control px-3 text-sm text-accent hover:bg-surface">{t('edit')}</button>
+              <button type="button" disabled={adding} onClick={() => openForm(log)} className="v2-action text-sm">{t('edit')}</button>
               <button type="button" disabled={adding} aria-label={t('remove')} onClick={() => handleDelete(log.id)}
-                className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] disabled:opacity-[0.55] disabled:cursor-wait text-[#a52940] dark:text-[#fda4af]
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">
-                ✕
-              </button>
+                className="v2-delete text-sm">{t('remove')}</button>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )

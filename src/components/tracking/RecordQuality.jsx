@@ -1,3 +1,4 @@
+import { CareHeading, CareState } from './CareView'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { apiFetch } from '../../lib/api'
@@ -40,18 +41,21 @@ export default function RecordQuality({ petId, petName, language }) {
 
   const content = report && (
     <>
-      <dl className="grid grid-cols-3 gap-4 py-4 border-y border-line [&_dt]:text-[12px] [&_dt]:text-muted [&_dd]:mt-1 [&_dd]:text-[20px] [&_dd]:font-semibold">
+      <dl className="grid grid-cols-3 gap-4 py-4 border-y border-v2-line [&_dt]:text-[12px] [&_dt]:text-v2-muted [&_dd]:mt-1 [&_dd]:text-[20px] [&_dd]:font-semibold">
         {Object.entries(report.counts).map(([key, value]) => (
-          <div key={key} className="quality-count">
+          <div key={key} className="quality-count rounded-xl bg-v2-muted-surface p-3">
             <dt>{t(key)}</dt><dd className="font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
-      {!report.findings.length && <p>{t('empty')}</p>}
+      {!report.findings.length && <>
+        <div className="print:hidden"><CareState icon="quality">{t('empty')}</CareState></div>
+        <p className="hidden print:block">{t('empty')}</p>
+      </>}
       <ul className="space-y-3">
         {report.findings.map(item => (
-          <li key={item.id} data-report-finding className="py-5 border-b border-line wrap-anywhere space-y-3">
-            <p className="text-xs text-gray-600 dark:text-gray-300">
+          <li key={item.id} data-report-finding className="space-y-3 rounded-xl border border-v2-line bg-v2-canvas p-4 wrap-anywhere">
+            <p className="text-sm text-v2-muted">
               {[t(item.dimension), t(item.severity), t(item.status.toLowerCase()), !item.active && t('inactive')].filter(Boolean).join(' · ')}
             </p>
             <p className="wrap-anywhere">{t(item.explanationKey, {
@@ -62,10 +66,10 @@ export default function RecordQuality({ petId, petName, language }) {
             })}</p>
             {item.source && (
               <p className="text-xs">
-                <a className="text-violet-700 underline dark:text-violet-300" href={item.source.url}>{item.source.title}</a>
+                <a className="text-v2-accent underline underline-offset-2" href={item.source.url}>{item.source.title}</a>
               </p>
             )}
-            <ul className="grid grid-cols-2 gap-3 [&>li]:min-w-0 [&>li]:p-3 [&>li]:bg-canvas [&>li]:rounded-xl [&>li]:text-[13px] max-md:grid-cols-1">
+            <ul className="grid grid-cols-2 gap-3 [&>li]:min-w-0 [&>li]:p-3 [&>li]:bg-v2-canvas [&>li]:rounded-xl [&>li]:text-[13px] max-md:grid-cols-1">
               {item.records.map(record => (
                 <li key={`${record.type}-${record.id}`} className="quality-record">
                   <p className="font-medium">{t(record.type)} <bdi>#{record.id}</bdi></p>
@@ -83,10 +87,7 @@ export default function RecordQuality({ petId, petName, language }) {
             </ul>
             <div data-report-actions className="flex flex-wrap gap-2">
               {Object.entries(decisions).filter(([status]) => status !== item.status && (status !== 'RESOLVED' || !item.active)).map(([status, label]) => (
-                <button key={status} type="button" disabled={busy} onClick={() => update(item.id, status)} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">{t(label)}</button>
+                <button key={status} type="button" disabled={busy} onClick={() => update(item.id, status)} className="v2-action text-sm">{t(label)}</button>
               ))}
             </div>
           </li>
@@ -96,23 +97,15 @@ export default function RecordQuality({ petId, petName, language }) {
   )
 
   return (
-    <section className="[&_h3]:text-ink [&_h3]:text-[17px] [&_h3]:font-semibold space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{t('quality')}</h3>
+    <section className="v2-care">
+      <CareHeading icon="quality" title={t('quality')}>
         <div className="flex flex-wrap gap-2 text-sm">
-          <button type="button" disabled={busy || loading} onClick={() => update()} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] bg-action text-white border border-action shadow-[0_4px_10px_#6d28d91a]
-              dark:bg-action-dark dark:border-action-dark hover:bg-[#5b21b6] hover:-translate-y-px disabled:opacity-[0.6]
-              disabled:cursor-wait disabled:transform-none">{t('check')}</button>
-          {report && <button type="button" disabled={busy} onClick={() => window.print()} className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 py-2.5 px-[17px] rounded-control text-[14px]
-              font-semibold leading-[1.4] cursor-pointer transition-[background-color,border-color,box-shadow,transform]
-              duration-[160ms] ease-[ease] text-ink disabled:opacity-[0.55] disabled:cursor-wait
-              hover:bg-surface hover:shadow-[inset_0_1px_0_#ffffff55,0_5px_14px_#27233512] glass">{t('download')}</button>}
+          <button type="button" disabled={busy || loading} onClick={() => update()} className="v2-primary text-sm">{t(busy ? 'pleaseWait' : 'check')}</button>
+          {report && <button type="button" disabled={busy} onClick={() => window.print()} className="v2-action text-sm">{t('download')}</button>}
         </div>
-      </div>
-      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>}
-      {!report && !error && <p role="status">{t('load')}</p>}
+      </CareHeading>
+      {error && <p role="alert" className="v2-feedback">{t('error')}</p>}
+      {!report && !error && <CareState kind="loading">{t('load')}</CareState>}
       {content}
       {report && createPortal(
         <article id="record-quality-print"

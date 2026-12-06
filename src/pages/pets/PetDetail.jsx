@@ -136,8 +136,10 @@ function PetProfile({ id }) {
     contentRef.current?.focus()
   }
 
+  const overview = activeTab === 'Overview'
+
   return (
-    <article className="v2-profile grid min-w-0 gap-5">
+    <article className={`v2-profile grid min-w-0 ${overview ? 'gap-5' : 'gap-3 sm:gap-4'}`}>
       <Link to={livestock ? '/livestock' : '/pets'} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg text-sm font-medium text-v2-muted hover:text-v2-accent">
         <WorkspaceIcon name="arrow" className="size-4 rotate-180 rtl:rotate-0" />
         {workspaceText(language, livestock ? 'backCattle' : 'backPets')}
@@ -145,37 +147,40 @@ function PetProfile({ id }) {
 
       {error && <p role="alert" className="rounded-xl border border-v2-line bg-v2-danger-surface px-4 py-3 text-v2-danger wrap-anywhere">{error}</p>}
 
-      <header className="grid min-w-0 grid-cols-[min(36%,7.5rem)_minmax(0,1fr)] items-center gap-3 rounded-3xl border border-v2-line bg-[color-mix(in_srgb,var(--leonis-honey)_65%,var(--leonis-surface))] p-3 shadow-(--leonis-shadow-sm)
-        sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-x-6 sm:p-3 xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_auto] xl:gap-x-8 xl:pe-6">
-        <div className="relative aspect-square self-start overflow-hidden rounded-2xl rounded-ee-3xl bg-v2-surface sm:row-span-2 sm:aspect-[4/3] sm:self-center xl:row-span-1">
+      <header className={`grid min-w-0 items-center gap-3 rounded-3xl border border-v2-line bg-[color-mix(in_srgb,var(--leonis-honey)_65%,var(--leonis-surface))] p-3 shadow-(--leonis-shadow-sm)
+        ${overview ? 'grid-cols-[min(36%,7.5rem)_minmax(0,1fr)] sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-x-6 xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_auto] xl:gap-x-8 xl:pe-6'
+          : 'grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:gap-x-4'}`}>
+        <div className={`relative aspect-square overflow-hidden bg-v2-surface
+          ${overview ? 'self-start rounded-2xl rounded-ee-3xl sm:row-span-2 sm:aspect-[4/3] sm:self-center xl:row-span-1' : 'rounded-xl'}`}>
           <PetImage src={pet.avatarUrl} alt={pet.name} loading="eager" />
-          <button type="button" onClick={() => avatarRef.current?.click()} disabled={uploading}
+          {overview && <button type="button" onClick={() => avatarRef.current?.click()} disabled={uploading}
             className="absolute end-2 bottom-2 grid size-11 cursor-pointer place-items-center rounded-full border border-v2-control bg-v2-raised text-v2-ink hover:bg-v2-muted-surface focus-visible:outline-offset-0"
             aria-label={t('changePhoto')}>
             <WorkspaceIcon name="camera" />
-          </button>
+          </button>}
           <input ref={avatarRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label={t('changePhoto')} onChange={handleAvatarUpload} />
         </div>
 
         <div className="grid min-w-0 gap-3 sm:gap-4">
           <div>
-            <h1 className="v2-title wrap-anywhere xl:text-(length:--leonis-type-greeting) xl:leading-(--leonis-leading-greeting)"><bdi>{pet.name}</bdi></h1>
+            <h1 className={`wrap-anywhere ${overview ? 'v2-title xl:text-(length:--leonis-type-greeting) xl:leading-(--leonis-leading-greeting)' : 'v2-heading'}`}><bdi>{pet.name}</bdi></h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-v2-surface px-2.5 py-1 font-medium">
                 <WorkspaceIcon name="pets" className="size-4 shrink-0 text-v2-accent" />{t(pet.species)}
               </span>
-              {pet.breed && <bdi className="text-v2-muted wrap-anywhere">{pet.breed}</bdi>}
+              {pet.breed && <bdi className={`text-v2-muted wrap-anywhere ${overview ? '' : 'hidden md:inline'}`}>{pet.breed}</bdi>}
             </div>
           </div>
-          <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm tabular-nums sm:gap-x-7">
+          {overview && <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm tabular-nums sm:gap-x-7">
             {details.map(({ label: key, value }) => (
               <div key={key}><dt className="text-xs text-v2-muted">{t(key)}</dt><dd className="mt-1 font-semibold"><bdi>{value}</bdi></dd></div>
             ))}
-          </dl>
+          </dl>}
         </div>
-        <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 sm:col-span-1">
-          <Link to={`/pets/${id}/edit`} className="v2-primary text-sm">
-            <WorkspaceIcon name="edit" className="size-4 shrink-0" />{t('editProfile')}
+        <div className={`flex items-center justify-end gap-2 ${overview ? 'col-span-2 flex-wrap sm:col-span-1' : ''}`}>
+          <Link to={`/pets/${id}/edit`} className={`v2-primary text-sm ${overview ? '' : 'max-sm:px-0!'}`}>
+            <WorkspaceIcon name="edit" className="size-4 shrink-0" />
+            <span className={overview ? '' : 'max-sm:sr-only'}>{t('editProfile')}</span>
           </Link>
           <PetProfileActions t={t} hasPhoto={Boolean(pet.avatarUrl)} uploading={uploading}
             onRemovePhoto={handleAvatarRemoval} onDelete={handleDelete} />
