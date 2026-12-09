@@ -99,3 +99,8 @@ validated design system. See [AGENTS.md](AGENTS.md) for the current styling rule
 
 - **Registered:** 6 December 2026. Newsreader by Production Type and Inter by the Inter Project Authors, both under the SIL Open Font License 1.1. [Newsreader source](https://github.com/productiontype/NewsReader) · [Inter source](https://github.com/rsms/inter) · [Google Fonts delivery CSS](https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap)
 - **Use and limits:** Self-hosted Latin variable WOFF2 builds for display text and UI in the Phase 1 shell and pet screens. The corresponding license notices are included in `public/fonts/`. Urdu retains the existing Noto Naskh Arabic stack. The Latin files rely on fallback for characters outside their subset.
+
+## Release dependency audit
+
+- **Checked:** 9 December 2026. Scoped updates to [package.json](package.json) and [package-lock.json](package-lock.json) resolve the React Router v7 advisories reported by npm. The browser route-matching advisory applies to the declarative router in `src/App.jsx`. Framework and SSR advisories do not describe the Vite SPA's deployment mode. [Route-matching advisory](https://github.com/advisories/GHSA-x8j4-g9rr-8j87) · [React Router 7.18.7](https://github.com/remix-run/react-router/releases/tag/react-router%407.18.7)
+- The same lockfile update patches the Windows `cross-spawn` advisories and the `minimatch` cache advisory. Both packages are ESLint development dependencies. `npm audit` reported zero known advisories after the update. [cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [minimatch advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w)
