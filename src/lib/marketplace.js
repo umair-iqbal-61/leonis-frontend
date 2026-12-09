@@ -1,12 +1,12 @@
 export const marketSpecies = ['dog', 'cat', 'bird', 'fish', 'rabbit', 'dairy-cattle', 'other']
-export const marketButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed glass hover:bg-surface'
-export const marketPrimary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-sm font-semibold bg-action text-white hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-export const marketInput = 'w-full min-w-0 min-h-12 rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink'
+export const marketButton = 'v2-action text-sm'
+export const marketPrimary = 'v2-primary text-sm'
+export const marketInput = 'v2-field'
 const en = {
   discardChanges: 'Discard changes', unsavedDraft: 'Unsaved changes stay in this tab until you refresh or close it.',
   marketplace: 'Marketplace', myListings: 'My listings', newListing: 'Create listing', animals: 'My animals',
   browseIntro: 'Find animals and contact sellers directly.', allSpecies: 'All species', location: 'City or area',
-  filter: 'Apply filters', noListings: 'No listings found', noListingsHint: 'Try another species or location.',
+  filters: 'Filters', filter: 'Apply filters', noListings: 'No listings found', noListingsHint: 'Try another species or location.',
   noMine: 'Your listings will appear here. Start with a private draft.', listingDetails: 'Listing details',
   price: 'Asking price (PKR)', age: 'Age in years', breed: 'Breed', title: 'Listing title', description: 'Description',
   species: 'Species', phone: 'Phone number', whatsapp: 'WhatsApp number', phoneHint: 'Use +country code or a Pakistani 03 number.',
@@ -33,7 +33,7 @@ const ur = {
   discardChanges: 'تبدیلیاں رد کریں', unsavedDraft: 'صفحہ تازہ کرنے یا ٹیب بند کرنے تک غیر محفوظ تبدیلیاں اسی ٹیب میں رہتی ہیں۔',
   marketplace: 'جانوروں کی مارکیٹ', myListings: 'میرے اشتہارات', newListing: 'اشتہار بنائیں', animals: 'میرے جانور',
   browseIntro: 'جانور تلاش کریں اور فروخت کنندہ سے براہ راست رابطہ کریں۔', allSpecies: 'تمام اقسام', location: 'شہر یا علاقہ',
-  filter: 'فلٹر لگائیں', noListings: 'کوئی اشتہار نہیں ملا', noListingsHint: 'دوسری قسم یا علاقہ تلاش کریں۔',
+  filters: 'فلٹرز', filter: 'فلٹر لگائیں', noListings: 'کوئی اشتہار نہیں ملا', noListingsHint: 'دوسری قسم یا علاقہ تلاش کریں۔',
   noMine: 'آپ کے اشتہارات یہاں نظر آئیں گے۔ پہلے نجی مسودہ بنائیں۔', listingDetails: 'اشتہار کی تفصیلات',
   price: 'مطلوبہ قیمت (روپے)', age: 'عمر (سال)', breed: 'نسل', title: 'اشتہار کا عنوان', description: 'تفصیل',
   species: 'قسم', phone: 'فون نمبر', whatsapp: 'واٹس ایپ نمبر', phoneHint: 'ملکی کوڈ کے ساتھ + نمبر یا پاکستانی 03 نمبر لکھیں۔',

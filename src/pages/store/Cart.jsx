@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { CommerceState } from '../../components/commerce/CommerceView'
+import CommercePhoto from '../../components/commerce/CommercePhoto'
 import { apiFetch } from '../../lib/api'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useCart } from '../../hooks/useCart'
@@ -29,6 +31,8 @@ export default function Cart({ session }) {
     return () => controller.abort()
   }, [key])
   const quote = review?.key === key ? review.data : null
+  const productsReady = loaded?.key === key
+  const canReview = productsReady && loaded.items.every(item => item.product)
   async function submit(event) {
     event.preventDefault()
     if (busy || checkout !== 'open') return
@@ -52,38 +56,91 @@ export default function Cart({ session }) {
       if (['QUOTE_CHANGED', 'STOCK_CHANGED', 'CHECKOUT_CLOSED'].includes(code)) { setReview(null); setConsent(false) }
     } finally { setBusy(false) }
   }
-  if (!cart.items.length) return <div><h1 className="text-3xl font-semibold">{t('cart')}</h1><p className="my-6 text-muted">{t('emptyCart')}</p><Link className={storePrimary} to="/store">{t('browse')}</Link></div>
-  return <div className="max-w-220 mx-auto min-w-0">
-    <h1 className="text-3xl font-semibold mb-7">{t('cart')}</h1>
-    {loaded?.key !== key ? <p role="status">{t('loading')}</p> : <ul className="divide-y divide-line mb-8">{loaded.items.map(item => <li key={item.productId} className="flex gap-4 py-5 min-w-0 items-start">
-      {item.product?.photos[0] && <img className="w-18 h-18 sm:w-24 sm:h-24 object-cover rounded-xl shrink-0" src={item.product.photos[0].url} alt="" />}
-      <div className="flex-1 min-w-0"><h2 className="text-lg font-semibold wrap-anywhere">{item.product ? <Link to={`/store/products/${item.productId}`}>{item.product.name}</Link> : t('unavailable')}</h2>
-        {item.product ? <p className="text-accent mt-1"><bdi>{formatPrice(item.product.price, language)}</bdi></p> : <p className="text-sm text-muted">{t('productUnavailable')}</p>}
-        <div className="flex flex-wrap items-end gap-3 mt-3">
-          <label className="grid gap-1 text-xs">{t('quantity')}<input className={`${storeInput} max-w-24`} type="number" min="1" max="99" step="1" value={item.quantity} disabled={busy} onChange={event => { cart.quantity(item.productId, Number(event.target.value)); setConsent(false) }} /></label>
-          <button className={storeButton} disabled={busy} onClick={() => { cart.remove(item.productId); setConsent(false) }}>{t('remove')}</button>
-        </div>
+  const heading = <h1 className="v2-title mb-5 sm:mb-7">{t('cart')}</h1>
+  if (!cart.items.length) return <section>
+    {heading}
+    <CommerceState icon="cart" action={<Link className={storePrimary} to="/store">{t('browse')}</Link>}>{t('emptyCart')}</CommerceState>
+  </section>
+
+  return <section className="min-w-0">
+    {heading}
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-7">
+      {!loaded ? <CommerceState kind="loading">{t('loading')}</CommerceState> :
+        <ul className="v2-panel divide-y divide-v2-line">
+          {cart.items.map(item => {
+            const previous = loaded.items.find(entry => entry.productId === item.productId)
+            const product = previous?.product
+            return <li key={item.productId} className="flex min-w-0 items-start gap-3 py-4 first:pt-0 last:pb-0 sm:gap-4">
+              <CommercePhoto src={product?.photos[0]?.url} className="size-16 shrink-0 rounded-xl sm:size-20" />
+              <div className="min-w-0 flex-1">
+                <h2 className="v2-heading text-xl wrap-anywhere">{product
+                  ? <Link to={`/store/products/${item.productId}`}>{product.name}</Link>
+                  : previous ? t('unavailable') : <span role="status">{t('loading')}</span>}</h2>
+                {product ? <p className="mt-1 font-semibold text-v2-accent"><bdi>{formatPrice(product.price, language)}</bdi></p>
+                  : previous && <p className="text-sm text-v2-muted">{t('productUnavailable')}</p>}
+                <div className="mt-3 flex flex-wrap items-end gap-3">
+                  <label className="grid gap-1 text-sm">{t('quantity')}
+                    <input className={`${storeInput} max-w-24`} type="number" min="1" max="99" step="1" value={item.quantity} disabled={busy}
+                      onChange={event => { cart.quantity(item.productId, Number(event.target.value)); setConsent(false) }} />
+                  </label>
+                  <button className={storeButton} disabled={busy} onClick={() => { cart.remove(item.productId); setConsent(false) }}>{t('remove')}</button>
+                </div>
+              </div>
+            </li>
+          })}
+        </ul>}
+      <div className="min-w-0">
+        {checkout === 'loading' ? <CommerceState kind="loading">{t('loading')}</CommerceState>
+          : checkout === 'closed' ? <div role="status" className="v2-panel text-sm font-medium">{t('closed')}</div>
+          : checkout === 'error' ? <CommerceState kind="error" action={<button type="button" className={storeButton}
+            onClick={() => { setCheckout('loading'); setRetrySettings(value => value + 1) }}>{t('reload')}</button>}>{t('failed')}</CommerceState>
+          : !session ? <Link className={storePrimary} to="/login" state={{ returnTo: '/store/cart' }}>{t('checkout')} · {language === 'ur' ? 'لاگ ان کریں' : 'Log in'}</Link>
+          : <form onSubmit={submit} className="v2-panel grid gap-5">
+            <header className="border-b border-v2-line pb-4">
+              <h2 className="v2-heading">{t('checkout')}</h2>
+              <p className="mt-1 text-sm text-v2-muted">{t('country')}</p>
+            </header>
+            <fieldset disabled={busy} className="grid min-w-0 gap-5 sm:grid-cols-2">
+              {[
+                { name: 'recipientName', autoComplete: 'name' },
+                { name: 'phone', autoComplete: 'tel', type: 'tel', maxLength: 40, dir: 'ltr' },
+                { name: 'city', autoComplete: 'address-level2' },
+                { name: 'postalCode', autoComplete: 'postal-code', maxLength: 5, pattern: '[0-9]{5}', dir: 'ltr' },
+              ].map(({ name, maxLength = 100, ...field }) => <div key={name} className="min-w-0">
+                <label className="grid gap-2 text-sm">{t(name)}
+                  <input className={storeInput} {...field} maxLength={maxLength} required={name !== 'postalCode'} value={address[name]}
+                    aria-describedby={name === 'phone' ? 'checkout-phone-hint' : undefined}
+                    onChange={event => setAddress(current => ({ ...current, [name]: event.target.value }))} />
+                </label>
+                {name === 'phone' && <p id="checkout-phone-hint" className="mt-2 text-xs text-v2-muted">{t('phoneHint')}</p>}
+              </div>)}
+              <label className="grid min-w-0 gap-2 text-sm">{t('province')}
+                <select className={storeInput} value={address.province} onChange={event => setAddress(current => ({ ...current, province: event.target.value }))}>
+                  {storeProvinces.map(value => <option key={value} value={value}>{t(value)}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-2 text-sm sm:col-span-2">{t('address')}
+                <textarea className={`${storeInput} min-h-24 resize-y`} required maxLength={500} autoComplete="street-address"
+                  value={address.address} onChange={event => setAddress(current => ({ ...current, address: event.target.value }))} />
+              </label>
+            </fieldset>
+            {error && <p role="alert" className="v2-feedback">{t(error)}</p>}
+            {quote && <section className="space-y-4 rounded-xl bg-v2-muted-surface p-4" aria-label={t('review')}>
+              <dl className="space-y-3">
+                {Object.entries({ subtotal: 'subtotal', shippingFee: 'shipping', total: 'total' }).map(([field, label]) => <div key={field} className="flex flex-wrap justify-between gap-3">
+                  <dt className={field === 'total' ? 'font-semibold' : 'text-v2-muted'}>{t(label)}</dt>
+                  <dd className="font-semibold"><bdi>{quote[field] === null ? t('pending') : formatPrice(quote[field], language)}</bdi></dd>
+                </div>)}
+              </dl>
+              {quote.deliveryMode === 'QUOTE' && <p className="text-sm leading-relaxed text-v2-muted">{t('quoteNotice')}</p>}
+              <label className="flex items-start gap-3 text-sm leading-relaxed">
+                <input className="mt-1 size-5 shrink-0 accent-v2-primary" type="checkbox" checked={consent} disabled={busy} onChange={event => setConsent(event.target.checked)} />
+                {t(quote.deliveryMode === 'QUOTE' ? 'quoteConsent' : 'standardConsent')}
+              </label>
+            </section>}
+            <div><button className={storePrimary} disabled={busy || (quote && !consent) || !canReview}>{t(busy ? 'submitting' : quote ? 'place' : 'review')}</button></div>
+          </form>}
       </div>
-    </li>)}</ul>}
-    {checkout === 'loading' ? <p role="status">{t('loading')}</p>
-      : checkout === 'closed' ? <p role="status">{t('closed')}</p>
-        : checkout === 'error' ? <div role="alert"><p>{t('failed')}</p><button type="button" className={storeButton}
-          onClick={() => { setCheckout('loading'); setRetrySettings(value => value + 1) }}>{t('reload')}</button></div>
-          : !session ? <Link className={storePrimary} to="/login" state={{ returnTo: '/store/cart' }}>{storeText(language, 'checkout')} · {language === 'ur' ? 'لاگ ان کریں' : 'Log in'}</Link>
-            : <form onSubmit={submit} className="border-t border-line pt-7 grid gap-5">
-      <h2 className="text-xl font-semibold">{t('checkout')}</h2><p className="text-muted text-sm">{t('country')}</p>
-      <fieldset disabled={busy} className="grid sm:grid-cols-2 gap-5 min-w-0">
-        {['recipientName', 'phone', 'city', 'postalCode'].map(field => <div key={field} className="min-w-0"><label className="grid gap-2 text-sm">{t(field)}<input className={storeInput} aria-describedby={field === 'phone' ? 'checkout-phone-hint' : undefined} required={field !== 'postalCode'} type={field === 'phone' ? 'tel' : 'text'} maxLength={field === 'postalCode' ? 5 : field === 'phone' ? 40 : 100} pattern={field === 'postalCode' ? '[0-9]{5}' : undefined} dir={['phone', 'postalCode'].includes(field) ? 'ltr' : undefined} autoComplete={{ recipientName: 'name', phone: 'tel', city: 'address-level2', postalCode: 'postal-code' }[field]} value={address[field]} onChange={event => setAddress(current => ({ ...current, [field]: event.target.value }))} /></label>{field === 'phone' && <p id="checkout-phone-hint" className="text-xs text-muted mt-2">{t('phoneHint')}</p>}</div>)}
-        <label className="grid gap-2 text-sm min-w-0">{t('province')}<select className={storeInput} value={address.province} onChange={event => setAddress(current => ({ ...current, province: event.target.value }))}>{storeProvinces.map(value => <option key={value} value={value}>{t(value)}</option>)}</select></label>
-        <label className="grid gap-2 text-sm sm:col-span-2">{t('address')}<textarea className={`${storeInput} min-h-24 resize-y`} required maxLength={500} autoComplete="street-address" value={address.address} onChange={event => setAddress(current => ({ ...current, address: event.target.value }))} /></label>
-      </fieldset>
-      {error && <p role="alert" className="text-rose-700 dark:text-rose-300">{t(error)}</p>}
-      {quote && <section className="border-y border-line py-6 space-y-5" aria-label={t('review')}>
-        <dl className="space-y-3">{['subtotal', 'shippingFee', 'total'].map(field => <div key={field} className="flex flex-wrap justify-between gap-3"><dt className={field === 'total' ? 'font-semibold' : 'text-muted'}>{t({ subtotal: 'subtotal', shippingFee: 'shipping', total: 'total' }[field])}</dt><dd className="font-semibold"><bdi>{quote[field] === null ? t('pending') : formatPrice(quote[field], language)}</bdi></dd></div>)}</dl>
-        {quote.deliveryMode === 'QUOTE' && <p className="text-sm text-muted leading-relaxed">{t('quoteNotice')}</p>}
-        <label className="flex items-start gap-3 text-sm leading-relaxed"><input className="mt-1 h-5 w-5 shrink-0 accent-violet-700" type="checkbox" checked={consent} disabled={busy} onChange={event => setConsent(event.target.checked)} />{t(quote.deliveryMode === 'QUOTE' ? 'quoteConsent' : 'standardConsent')}</label>
-      </section>}
-      <div><button className={storePrimary} disabled={busy || (quote && !consent) || loaded?.key !== key || loaded.items.some(item => !item.product)}>{t(busy ? 'submitting' : quote ? 'place' : 'review')}</button></div>
-    </form>}
-  </div>
+    </div>
+  </section>
 }

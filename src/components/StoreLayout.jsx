@@ -1,26 +1,41 @@
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import Dashboard from '../pages/Dashboard'
 import PublicLayout from './PublicLayout'
+import { CommerceHeading, CommerceNav } from './commerce/CommerceView'
 import { apiFetch } from '../lib/api'
 import { useLanguage } from '../hooks/useLanguage'
 import { useCart } from '../hooks/useCart'
 import { storeText } from '../lib/store'
+
 export default function StoreLayout({ session, setSession, children }) {
   const { language } = useLanguage(), { items } = useCart()
+  const { pathname } = useLocation()
   const t = key => storeText(language, key)
-  const [access, setAccess] = useState(false)
+  const [access, setAccess] = useState(null)
   useEffect(() => {
     if (!session) return
     const controller = new AbortController()
-    apiFetch('/store/access', { signal: controller.signal }).then(({ data }) => { if (!controller.signal.aborted) setAccess(data.isAdmin) }).catch(() => { if (!controller.signal.aborted) setAccess(false) })
+    apiFetch('/store/access', { signal: controller.signal }).then(({ data }) => {
+      if (!controller.signal.aborted) setAccess({ session, isAdmin: data.isAdmin })
+    }).catch(() => {
+      if (!controller.signal.aborted) setAccess({ session, isAdmin: false })
+    })
     return () => controller.abort()
   }, [session])
-  const content = <div className="max-w-300 mx-auto min-w-0">
-    <nav className="flex flex-wrap gap-x-6 gap-y-1 border-b border-line mb-8 text-sm" aria-label={t('store')}>
-      {[['/store', 'store'], ['/store/cart', 'cart'], [session ? '/store/orders' : '/login', 'orders'], ...(session && access ? [['/store/admin', 'admin']] : [])].map(([path, label]) =>
-        <NavLink key={label} to={path} end className={({ isActive }) => `inline-flex min-h-11 items-center gap-2 border-b-2 ${isActive ? 'border-accent text-accent font-semibold' : 'border-transparent text-muted'}`}>{t(label)}{label === 'cart' && items.length > 0 && <bdi>({items.reduce((sum, item) => sum + item.quantity, 0)})</bdi>}</NavLink>)}
-    </nav>{children}
+  const links = [
+    { path: '/store', title: t('store'), icon: 'store' },
+    { path: '/store/cart', title: t('cart'), icon: 'cart', count: items.reduce((sum, item) => sum + item.quantity, 0) },
+    { path: session ? '/store/orders' : '/login', title: t('orders'), icon: 'parcel', end: !session },
+  ]
+  if (session && access?.session === session && access.isAdmin) {
+    links.push({ path: '/store/admin', title: t('admin'), icon: 'settings', end: false })
+  }
+  const content = <div className="mx-auto grid min-w-0 max-w-300 gap-5 sm:gap-6">
+    {(pathname === '/store' || pathname === '/store/') && <CommerceHeading title={t('store')} description={t('intro')} />}
+    <CommerceNav label={t('store')} links={links} />
+    {children}
   </div>
-  return session ? <Dashboard setSession={setSession}>{content}</Dashboard> : <PublicLayout><div className="px-4 py-8 md:px-6 md:py-12">{content}</div></PublicLayout>
+  return session ? <Dashboard setSession={setSession}>{content}</Dashboard>
+    : <PublicLayout commerce><div className="px-4 py-6 md:px-6 md:py-10">{content}</div></PublicLayout>
 }

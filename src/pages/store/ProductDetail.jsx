@@ -4,28 +4,60 @@ import { apiFetch } from '../../lib/api'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useCart } from '../../hooks/useCart'
 import { storeText, storeButton, storePrimary, formatPrice, storeError } from '../../lib/store'
+import WorkspaceIcon from '../../components/WorkspaceIcon'
+import { CommerceGallery } from '../../components/commerce/CommercePhoto'
+import { CommerceState } from '../../components/commerce/CommerceView'
+
 export default function ProductDetail() {
-  const { id } = useParams(), { language } = useLanguage(), { add } = useCart()
+  const { id } = useParams()
+  return <Product id={id} key={id} />
+}
+
+function Product({ id }) {
+  const { language } = useLanguage(), { add } = useCart()
   const t = (key, params) => storeText(language, key, params)
-  const [item, setItem] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), [photo, setPhoto] = useState(0)
+  const [item, setItem] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [checkoutEnabled, setCheckoutEnabled] = useState(null)
+  const [retry, setRetry] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    apiFetch(`/store/products/${id}`, { signal: controller.signal }).then(({ data }) => { if (!controller.signal.aborted) setItem(data) })
-      .catch(error => { if (!controller.signal.aborted) setError(storeError(error)) })
+    apiFetch(`/store/products/${id}`, { signal: controller.signal }).then(({ data }) => {
+      if (!controller.signal.aborted) setItem(data)
+    }).catch(error => {
+      if (!controller.signal.aborted) setError(storeError(error))
+    })
+    apiFetch('/store/settings', { signal: controller.signal }).then(({ data }) => {
+      if (!controller.signal.aborted) setCheckoutEnabled(data.checkoutEnabled)
+    }).catch(() => { /* Cart checks availability independently before checkout. */ })
     return () => controller.abort()
-  }, [id])
-  if (error) return <p role="alert">{t(error)} <Link className="underline" to="/store">{t('browse')}</Link></p>
-  if (!item) return <p role="status">{t('loading')}</p>
-  return <article className="min-w-0 animate-workspace-enter motion-reduce:animate-none">
-    <Link className="inline-flex min-h-11 items-center text-muted text-sm mb-5" to="/store">{t('browse')}</Link>
-    <div className="grid gap-8 lg:grid-cols-2 items-start">
-      <div className="min-w-0"><div className="aspect-[4/3] rounded-2xl overflow-hidden border border-line bg-surface">{item.photos[photo] && <img className="h-full w-full object-cover" src={item.photos[photo].url} alt={item.name} />}</div>
-        <div className="mt-4 flex gap-3 flex-wrap">{item.photos.length > 1 && item.photos.map((image, index) => <button key={image.id} className={`w-18 h-18 rounded-xl overflow-hidden border-2 ${photo === index ? 'border-accent' : 'border-transparent'}`} aria-label={t('photoAlt', { number: index + 1 })} aria-pressed={photo === index} onClick={() => setPhoto(index)}><img className="h-full w-full object-cover" src={image.url} alt="" /></button>)}</div>
-      </div>
-      <div className="min-w-0"><p className="text-muted text-sm">{t(item.category)}</p><h1 className="text-3xl font-semibold mt-3 wrap-anywhere">{item.name}</h1><p className="text-2xl text-accent font-semibold my-5"><bdi>{formatPrice(item.price, language)}</bdi></p>
-        <p className="whitespace-pre-wrap wrap-anywhere leading-relaxed">{item.description}</p><p className="text-muted mt-5">{t('weight')}: <bdi>{item.weightGrams / 1000} kg</bdi></p><p className="text-sm text-muted mt-2">{t(item.requiresQuote ? 'quoteItem' : 'standardItem')}</p>
-        <div className="flex gap-3 flex-wrap mt-7"><button className={storePrimary} disabled={!item.stock} onClick={() => setNotice(add(item.id) ? 'added' : 'fullCart')}>{t(item.stock ? 'add' : 'outOfStock')}</button><Link className={storeButton} to="/store/cart">{t('cart')}</Link></div>
-        {notice && <p role="status" className="mt-4 text-accent">{t(notice)}</p>}
+  }, [id, retry])
+
+  if (error) return <CommerceState kind="error" action={<div className="flex flex-wrap gap-2">
+    <Link className={storeButton} to="/store">{t('browse')}</Link>
+    {error !== 'NOT_FOUND' && <button className={storeButton} onClick={() => { setError(''); setRetry(value => value + 1) }}>{t('reload')}</button>}
+  </div>}>{t(error)}</CommerceState>
+  if (!item) return <CommerceState kind="loading">{t('loading')}</CommerceState>
+  return <article className="min-w-0">
+    <Link className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-v2-accent hover:underline" to="/store">{t('browse')}</Link>
+    <div className="grid items-start gap-7 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
+      <CommerceGallery photos={item.photos} title={item.name} fallback={t('noPhotos')} photoLabel={number => t('photoAlt', { number })} fit="object-contain" />
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-v2-muted">{t(item.category)}</p>
+        <h1 className="v2-title mt-2 wrap-anywhere md:text-[clamp(2.25rem,3.75vw,3.25rem)] md:leading-[1.06]">{item.name}</h1>
+        <p className="my-5 inline-block rounded-xl bg-v2-honey px-3 py-1.5 text-xl font-semibold text-v2-ink"><bdi>{formatPrice(item.price, language)}</bdi></p>
+        <p className="whitespace-pre-wrap leading-relaxed wrap-anywhere">{item.description}</p>
+        <div className="mt-5 space-y-2 rounded-2xl border border-v2-line bg-v2-surface p-4 text-sm text-v2-muted">
+          <p>{t('weight')}: <bdi>{item.weightGrams / 1000} kg</bdi></p>
+          <p>{t(item.requiresQuote ? 'quoteItem' : 'standardItem')}</p>
+          {checkoutEnabled === false && <p className="font-semibold text-v2-ink" role="status">{t('closed')}</p>}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button className={checkoutEnabled === true ? storePrimary : storeButton} disabled={!item.stock} onClick={() => setNotice(add(item.id) ? 'added' : 'fullCart')}>
+            <WorkspaceIcon name="cart" className="size-4" />{t(item.stock ? 'add' : 'outOfStock')}
+          </button>
+          <Link className={storeButton} to="/store/cart">{t('cart')}</Link>
+        </div>
+        <p role="status" className={notice ? 'mt-4 text-sm font-medium text-v2-accent' : 'sr-only'}>{notice && t(notice)}</p>
       </div>
     </div>
   </article>

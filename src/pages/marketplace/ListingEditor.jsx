@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { CommerceState } from '../../components/commerce/CommerceView'
 import { apiFetch } from '../../lib/api'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
@@ -89,17 +90,17 @@ export default function ListingEditor() {
     })
   }
   const input = (key, props = {}) => <label className="grid gap-2 min-w-0 text-sm">{t(key)}<input className={marketInput} value={form[key]} onChange={update(key)} {...props} /></label>
-  if (id && loadedId !== id) return error ? <div role="alert"><p>{t(error)}</p><button className={`${marketButton} mt-4`} onClick={() => setRetry(value => value + 1)}>{t('retry')}</button></div> : <p role="status">{t('loading')}</p>
-  return <section className="max-w-190 mx-auto min-w-0 animate-workspace-enter motion-reduce:animate-none">
+  if (id && loadedId !== id) return error ? <CommerceState kind="error" action={<button className={marketButton} onClick={() => setRetry(value => value + 1)}>{t('retry')}</button>}>{t(error)}</CommerceState> : <CommerceState kind="loading">{t('loading')}</CommerceState>
+  return <section className="mx-auto w-full min-w-0 max-w-205">
     <Link to="/marketplace/mine" className="min-h-11 inline-flex items-center text-muted text-sm mb-5">{t('back')}</Link>
-    <div className="flex flex-wrap items-baseline justify-between gap-3"><h1 className="text-3xl font-semibold">{t(id ? 'edit' : 'newListing')}</h1>{item && <span className="text-accent font-semibold text-sm">{t(item.status)}</span>}</div>
+    <div className="flex flex-wrap items-baseline justify-between gap-3"><h1 className="v2-title wrap-anywhere">{t(id ? 'edit' : 'newListing')}</h1>{item && <span className="rounded-lg bg-v2-honey px-3 py-1 text-sm font-semibold text-v2-ink">{t(item.status)}</span>}</div>
     <p className="mt-3 text-muted leading-relaxed">{t('draftIntro')}</p>
     <p className="mt-3 text-sm text-muted leading-relaxed">{t('privacy')}</p>
-    {error && <p role="alert" className="my-5 border-s-2 border-rose-600 ps-4 text-rose-700 dark:text-rose-300">{t(error)}</p>}
+    {error && <p role="alert" className="v2-feedback my-5">{t(error)}</p>}
     {notice && <p role="status" className="my-5 text-accent">{t(notice)}</p>}
-    <form onSubmit={save} className="mt-8 grid gap-5">
-      <fieldset disabled={busy} className="grid gap-5 min-w-0 disabled:opacity-70">
-        <legend className="text-lg font-semibold mb-5">{t('listingDetails')}</legend>
+    <form onSubmit={save} className="v2-panel mt-7 grid gap-5">
+      <fieldset disabled={busy} className="grid gap-5 min-w-0">
+        <legend className="v2-heading mb-5 text-xl">{t('listingDetails')}</legend>
         {input('title', { required: true, maxLength: 100 })}
         <div className="grid sm:grid-cols-2 gap-5 min-w-0">
           <label className="grid gap-2 min-w-0 text-sm">{t('species')}<select className={marketInput} value={form.species} onChange={update('species')}>{marketSpecies.map(value => <option key={value} value={value}>{recordText(language, value)}</option>)}</select></label>
@@ -124,10 +125,10 @@ export default function ListingEditor() {
       {dirty && <p className="text-sm text-muted">{t('unsavedDraft')}</p>}
     </form>
     {!item ? <p className="text-sm text-muted mt-8">{t('saveFirst')}</p> : <>
-      <section className="border-t border-line mt-10 pt-7">
-        <h2 className="text-xl font-semibold">{t('photos')}</h2>
+      <section className="v2-panel mt-5">
+        <h2 className="v2-heading text-xl">{t('photos')}</h2>
         <p className="text-sm text-muted mt-2 leading-relaxed">{t('photoHint')}</p><p className="text-sm text-muted mt-2 leading-relaxed">{t('photoPrivacy')}</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 my-5">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 gap-4 my-5">
           {item.photos.map((photo, number) => <div key={photo.id} className="min-w-0">
             <img className="aspect-[4/3] w-full object-cover rounded-xl" src={photo.url} alt={t('photoAlt', { number: number + 1 })} />
             {item.status === 'DRAFT' && <button className={`${marketButton} mt-2 w-full`} disabled={busy} onClick={() => action(async () => {
@@ -139,10 +140,10 @@ export default function ListingEditor() {
         {item.status === 'DRAFT' && <><input className="hidden" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} aria-label={t('addPhoto')} disabled={busy} />
           <button className={marketButton} disabled={busy || item.photos.length >= 5} onClick={() => fileRef.current.click()}>{t('addPhoto')}</button></>}
       </section>
-      <section className="border-t border-line mt-8 pt-7 space-y-4">
+      <section className="v2-panel mt-5 space-y-4">
         {item.status === 'DRAFT' ? <>
           <p className="text-sm text-muted">{t('publishHint')}</p>
-          <label className="flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-violet-700" checked={consent} disabled={busy || dirty || !item.photos.length} onChange={event => setConsent(event.target.checked)} />{t('consent')}</label>
+          <label className="flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-v2-primary" checked={consent} disabled={busy || dirty || !item.photos.length} onChange={event => setConsent(event.target.checked)} />{t('consent')}</label>
           <button className={marketPrimary} disabled={busy || dirty || !consent || !item.photos.length} onClick={() => action(async () => {
             const { data } = await apiFetch(`/listings/mine/${id}/publish`, { method: 'POST', body: JSON.stringify({ consent }) })
             setItem(data); setConsent(false); setNotice('publishSuccess')
@@ -152,7 +153,7 @@ export default function ListingEditor() {
           {item.status === 'PUBLISHED' && <button className={marketButton} disabled={busy} onClick={() => status('SOLD')}>{t('sold')}</button>}
           <button className={marketButton} disabled={busy} onClick={() => status('DRAFT')}>{t('withdraw')}</button>
         </div>}
-        <div className="pt-5"><button className={`${marketButton} text-rose-700 dark:text-rose-300`} disabled={busy} onClick={() => {
+        <div className="pt-5"><button className="v2-delete text-sm" disabled={busy} onClick={() => {
           if (window.confirm(t('deleteConfirm'))) action(async () => {
             await apiFetch(`/listings/mine/${id}`, { method: 'DELETE' }); sessionDrafts().delete(draftKey); navigate('/marketplace/mine')
           })
