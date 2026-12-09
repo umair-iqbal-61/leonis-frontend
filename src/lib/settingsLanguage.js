@@ -1,5 +1,5 @@
 const en = {
-  title: 'Settings', account: 'Account', preferences: 'Preferences', workspaces: 'Workspaces', theme: 'Appearance',
+  title: 'Settings', intro: 'Manage your account, preferences and workspaces.', account: 'Account', preferences: 'Preferences', workspaces: 'Workspaces', theme: 'Appearance',
   light: 'Light', dark: 'Dark', language: 'Language', username: 'Username', password: 'Password',
   usernameHint: 'You’ll use this username the next time you sign in.',
   changeUsername: 'Change username', newUsername: 'New username', usernameSaved: 'Username updated.',
@@ -19,7 +19,7 @@ const en = {
 }
 
 const ur = {
-  title: 'ترتیبات', account: 'اکاؤنٹ', preferences: 'ترجیحات', workspaces: 'ورک اسپیسز', theme: 'ظاہری انداز',
+  title: 'ترتیبات', intro: 'اپنے اکاؤنٹ، ترجیحات اور ورک اسپیسز کا انتظام کریں۔', account: 'اکاؤنٹ', preferences: 'ترجیحات', workspaces: 'ورک اسپیسز', theme: 'ظاہری انداز',
   light: 'روشن', dark: 'گہرا', language: 'زبان', username: 'صارف نام', password: 'پاس ورڈ',
   usernameHint: 'اگلی بار لاگ ان کرنے کے لیے یہ صارف نام استعمال کریں۔',
   changeUsername: 'صارف نام تبدیل کریں', newUsername: 'نیا صارف نام', usernameSaved: 'صارف نام تبدیل ہو گیا۔',

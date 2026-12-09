@@ -39,7 +39,8 @@ const Settings = lazy(() => import('./pages/Settings'))
 
 function AccountLoading() {
   const { language } = useLanguage()
-  return <p role="status" className="mx-auto max-w-115 px-6 py-12 text-muted">{recordText(language, 'load')}</p>
+  return <p role="status" lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}
+    className="mx-auto mt-8 w-[calc(100%-2rem)] max-w-115 rounded-2xl border border-v2-line bg-v2-surface p-6 font-v2-ui text-v2-muted [&:lang(ur)]:font-urdu">{recordText(language, 'load')}</p>
 }
 
 function AuthRedirect() {

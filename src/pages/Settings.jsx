@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PasswordField from '../components/PasswordField'
+import WorkspaceIcon from '../components/WorkspaceIcon'
+import { CareState } from '../components/tracking/CareView'
 import { useDarkMode } from '../hooks/useDarkMode'
 import { useLanguage } from '../hooks/useLanguage'
 import { emailError, emailText } from '../lib/accountEmail'
@@ -11,7 +13,7 @@ import { settingsText } from '../lib/settingsLanguage'
 import AccountEmail from './AccountEmail'
 import Workspaces from './Workspaces'
 
-const sections = ['account', 'preferences', 'workspaces']
+const sections = { account: 'account', preferences: 'filter', workspaces: 'workspaces' }
 
 function CredentialForm({ kind, onSaved }) {
   const { language } = useLanguage()
@@ -62,7 +64,7 @@ function CredentialForm({ kind, onSaved }) {
 
   return <details>
     <summary className="min-h-11 w-fit cursor-pointer py-2 font-semibold text-accent hover:underline">{t(action)}</summary>
-    <form className="mt-3 grid max-w-115 gap-4" onSubmit={submit}>
+    <form className="mt-3 grid max-w-115 gap-4 rounded-xl bg-v2-muted-surface p-4" onSubmit={submit}>
       <PasswordField label={t('currentPassword')} name="current-password" autoComplete="current-password"
         value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} />
       {passwordChange ? <>
@@ -72,13 +74,13 @@ function CredentialForm({ kind, onSaved }) {
         <PasswordField label={t('confirmPassword')} name="confirm-password" autoComplete="new-password" minLength={8}
           value={confirmation} onChange={event => setConfirmation(event.target.value)} />
       </> : <>
-        <label className="grid gap-2">{t('newUsername')}
+        <label className="grid gap-2 text-sm font-medium">{t('newUsername')}
           <input className={marketInput} autoComplete="username" autoCapitalize="none" spellCheck={false} dir="auto"
             required minLength={3} maxLength={64} value={value} onChange={event => setValue(event.target.value)} aria-describedby={hintId} />
         </label>
         <p id={hintId} className="text-sm text-muted">{recordText(language, 'usernameHint')}</p>
       </>}
-      {error && <p role="alert" className="text-rose-700 dark:text-rose-300">{error}</p>}
+      {error && <p role="alert" className="v2-feedback">{error}</p>}
       {saved && <p role="status" className="text-accent">{t(passwordChange ? 'passwordSaved' : 'usernameSaved')}</p>}
       <button className={`${marketPrimary} justify-self-start`} disabled={busy}>
         {busy ? emailText(language, 'pleaseWait') : t(action)}
@@ -103,21 +105,21 @@ function Account({ setSession }) {
   }, [attempt])
 
   if (failed) return <div className="space-y-3 pt-5">
-    <p role="alert">{emailError(language, 'error')}</p>
+    <p role="alert" className="v2-feedback">{emailError(language, 'error')}</p>
     <button className={marketButton} onClick={() => { setFailed(false); setAttempt(value => value + 1) }}>{t('retry')}</button>
   </div>
-  if (!account) return <p role="status" className="pt-5 text-muted">{emailText(language, 'load')}</p>
+  if (!account) return <div className="pt-5"><CareState kind="loading">{emailText(language, 'load')}</CareState></div>
 
   return <div className="divide-y divide-line">
     <section aria-labelledby="settings-username" className="space-y-2 py-6">
-      <h3 id="settings-username" className="text-lg font-semibold">{t('username')}</h3>
+      <h3 id="settings-username" className="v2-heading text-xl">{t('username')}</h3>
       <p><bdi className="break-all">{account.username}</bdi></p>
       <p className="text-sm text-muted">{t('usernameHint')}</p>
       <CredentialForm kind="username" onSaved={({ username }) => setAccount(current => ({ ...current, username }))} />
     </section>
     <AccountEmail key={account.email ?? 'unverified'} account={account} onPending={pendingEmail => setAccount(current => ({ ...current, pendingEmail }))} />
     <section aria-labelledby="settings-password" className="space-y-2 py-6">
-      <h3 id="settings-password" className="text-lg font-semibold">{t('password')}</h3>
+      <h3 id="settings-password" className="v2-heading text-xl">{t('password')}</h3>
       <CredentialForm kind="password" onSaved={({ token }) => {
         localStorage.setItem('token', token)
         setSession(token)
@@ -125,7 +127,7 @@ function Account({ setSession }) {
       }} />
     </section>
     {account.isStoreAdmin && <section className="py-6">
-      <h3 className="text-lg font-semibold">{t('storeSettings')}</h3>
+      <h3 className="v2-heading text-xl">{t('storeSettings')}</h3>
       <p className="mt-2 text-sm text-muted">{t('storeHint')}</p>
       <Link to="/store/admin/settings" className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline">
         {t('storeSettings')}
@@ -138,7 +140,21 @@ function Preferences() {
   const { language, setLanguage } = useLanguage()
   const { dark, toggle } = useDarkMode()
   const [permission, setPermission] = useState(() => window.Notification?.permission ?? 'unsupported')
+  const [requesting, setRequesting] = useState(false)
+  const [permissionError, setPermissionError] = useState(false)
   const t = key => settingsText(language, key)
+
+  async function requestNotifications() {
+    setRequesting(true)
+    setPermissionError(false)
+    try {
+      setPermission(await window.Notification.requestPermission())
+    } catch {
+      setPermissionError(true)
+    } finally {
+      setRequesting(false)
+    }
+  }
   return <div className="divide-y divide-line">
     <label className="flex flex-wrap items-center justify-between gap-4 py-6 font-semibold">{t('language')}
       <select className={`${marketInput} max-w-42 dark:[color-scheme:dark]`} value={language} onChange={event => setLanguage(event.target.value)}>
@@ -149,7 +165,7 @@ function Preferences() {
     <fieldset className="flex flex-wrap items-center justify-between gap-4 py-6">
       <legend className="sr-only">{t('theme')}</legend>
       <span aria-hidden="true" className="font-semibold">{t('theme')}</span>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {['light', 'dark'].map(theme => {
           const selected = dark === (theme === 'dark')
           return <button key={theme} type="button" className={selected ? marketPrimary : marketButton}
@@ -162,8 +178,10 @@ function Preferences() {
       <p className="text-sm text-muted" role="status">{permission === 'granted' ? t('notificationsOn') :
         permission === 'unsupported' ? t('notificationsUnavailable') :
         recordText(language, permission === 'denied' ? 'notificationsBlocked' : 'enableNotifications')}</p>
-      {permission === 'default' && <button type="button" className={marketButton}
-        onClick={async () => setPermission(await window.Notification.requestPermission())}>{t('allowNotifications')}</button>}
+      {permissionError && <p role="alert" className="v2-feedback">{recordText(language, 'error')}</p>}
+      {permission === 'default' && <button type="button" className={marketButton} onClick={requestNotifications} disabled={requesting}>
+        {requesting ? recordText(language, 'pleaseWait') : t('allowNotifications')}
+      </button>}
     </section>
   </div>
 }
@@ -173,20 +191,23 @@ export default function Settings({ setSession }) {
   const t = key => settingsText(language, key)
   const [search] = useSearchParams()
   const requested = search.get('section')
-  const section = sections.includes(requested) ? requested : 'account'
+  const section = Object.hasOwn(sections, requested) ? requested : 'account'
 
-  return <div className="mx-auto max-w-245">
-    <h1 className="border-b border-line pb-5 text-3xl font-semibold md:pb-7 md:text-4xl">{t('title')}</h1>
-    <div className="grid gap-6 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-10 md:pt-6">
-      <nav aria-label={t('title')} className="flex flex-wrap gap-1 border-b border-line py-2 md:mb-0 md:flex-col md:border-0 md:py-0">
-        {sections.map(key => <Link key={key} to={key === 'account' ? '/settings' : `/settings?section=${key}`}
+  return <div className="mx-auto grid max-w-265 gap-5 sm:gap-7">
+    <header>
+      <h1 className="v2-title md:text-[clamp(2.5rem,4.4vw,3.5rem)] md:leading-tight">{t('title')}</h1>
+      <p className="mt-1 text-sm text-v2-muted sm:text-base">{t('intro')}</p>
+    </header>
+    <div className="grid items-start gap-4 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-5">
+      <nav aria-label={t('title')} className="flex min-w-0 flex-wrap gap-1 rounded-2xl border border-v2-line bg-v2-surface p-2 lg:grid">
+        {Object.entries(sections).map(([key, icon]) => <Link key={key} to={key === 'account' ? '/settings' : `/settings?section=${key}`}
           aria-current={key === section ? 'page' : undefined}
-          className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors hover:bg-surface ${key === section ? 'bg-surface text-accent' : 'text-muted'}`}>
-          {t(key)}
+          className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold wrap-anywhere ${key === section ? 'bg-v2-selected text-v2-selected-ink' : 'text-v2-muted hover:bg-v2-muted-surface'}`}>
+          <WorkspaceIcon name={icon} className="size-4 shrink-0" />{t(key)}
         </Link>)}
       </nav>
-      <section className="min-w-0" aria-labelledby="settings-section">
-        <h2 id="settings-section" className="border-b border-line pb-3 text-xl font-semibold">{t(section)}</h2>
+      <section className="v2-panel" aria-labelledby="settings-section">
+        <h2 id="settings-section" className="v2-heading border-b border-v2-line pb-4">{t(section)}</h2>
         {section === 'account' && <Account setSession={setSession} />}
         {section === 'preferences' && <Preferences />}
         {section === 'workspaces' && <div className="pt-5"><Workspaces /></div>}

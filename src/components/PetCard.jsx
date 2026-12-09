@@ -22,7 +22,7 @@ export default function PetCard({ pet, language, eager }) {
         <div className="grid justify-items-start gap-1">
           <h2 className="v2-heading wrap-anywhere"><bdi>{pet.name}</bdi></h2>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-v2-honey px-2.5 py-1 text-sm font-medium text-v2-ink">
-            <WorkspaceIcon name="pets" className="size-4 shrink-0 text-v2-accent" />{t(pet.species)}
+            <WorkspaceIcon name={pet.species === 'dairy-cattle' ? 'cattle' : 'pets'} className="size-4 shrink-0 text-v2-accent" />{t(pet.species)}
           </span>
         </div>
         <dl className="flex grow flex-wrap content-start gap-x-4 gap-y-2 border-t border-v2-line pt-3 text-sm tabular-nums">

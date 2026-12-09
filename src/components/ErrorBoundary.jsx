@@ -7,19 +7,14 @@ function ErrorFallback({ onRetry }) {
   const t = key => recordText(language, key)
   return (
     <main lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}
-      className="grid min-h-svh place-items-center bg-canvas px-5 py-12 font-sans text-ink
-        [&:lang(ur)]:font-urdu [&:lang(ur)]:leading-[1.8]">
-      <div className="w-full max-w-110 text-center">
-        <p className="mb-8 font-sans text-3xl font-bold tracking-tight text-accent" dir="ltr">leonis.</p>
-        <h1 className="text-3xl font-semibold">{t('screenError')}</h1>
-        <p className="mt-4 text-sm leading-7 text-muted">{t('refreshHint')}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={onRetry}
-            className="glass inline-flex min-h-11 items-center justify-center rounded-control px-4 py-2.5 text-sm font-semibold
-              focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent">{t('tryAgain')}</button>
-          <a href="/dashboard"
-            className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-4 py-2.5 text-sm font-semibold text-white
-              hover:bg-violet-800 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent">{t('goDashboard')}</a>
+      className="v2-shell grid min-h-svh place-items-center bg-v2-canvas px-5 py-12 font-v2-ui text-v2-ink [&:lang(ur)]:font-urdu">
+      <div className="v2-panel w-full max-w-125 text-center">
+        <p className="mb-5 font-v2-ui text-3xl font-bold tracking-tight" dir="ltr">leonis<span className="text-[#6d28d9] dark:text-[#c4b5fd]">.</span></p>
+        <h1 className="v2-title">{t('screenError')}</h1>
+        <p className="mt-3 text-sm leading-relaxed text-v2-muted">{t('refreshHint')}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={onRetry} className="v2-action text-sm">{t('tryAgain')}</button>
+          <a href="/dashboard" className="v2-primary text-sm">{t('goDashboard')}</a>
         </div>
       </div>
     </main>

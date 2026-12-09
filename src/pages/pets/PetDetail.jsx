@@ -139,7 +139,7 @@ function PetProfile({ id }) {
   const overview = activeTab === 'Overview'
 
   return (
-    <article className={`v2-profile grid min-w-0 ${overview ? 'gap-5' : 'gap-3 sm:gap-4'}`}>
+    <article className={`grid min-w-0 ${overview ? 'gap-5' : 'gap-3 sm:gap-4'}`}>
       <Link to={livestock ? '/livestock' : '/pets'} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg text-sm font-medium text-v2-muted hover:text-v2-accent">
         <WorkspaceIcon name="arrow" className="size-4 rotate-180 rtl:rotate-0" />
         {workspaceText(language, livestock ? 'backCattle' : 'backPets')}
@@ -166,7 +166,7 @@ function PetProfile({ id }) {
             <h1 className={`wrap-anywhere ${overview ? 'v2-title xl:text-(length:--leonis-type-greeting) xl:leading-(--leonis-leading-greeting)' : 'v2-heading'}`}><bdi>{pet.name}</bdi></h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-v2-surface px-2.5 py-1 font-medium">
-                <WorkspaceIcon name="pets" className="size-4 shrink-0 text-v2-accent" />{t(pet.species)}
+                <WorkspaceIcon name={pet.species === 'dairy-cattle' ? 'cattle' : 'pets'} className="size-4 shrink-0 text-v2-accent" />{t(pet.species)}
               </span>
               {pet.breed && <bdi className={`text-v2-muted wrap-anywhere ${overview ? '' : 'hidden md:inline'}`}>{pet.breed}</bdi>}
             </div>

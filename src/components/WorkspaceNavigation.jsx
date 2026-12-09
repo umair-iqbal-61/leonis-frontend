@@ -47,7 +47,7 @@ export default function WorkspaceNavigation({ onLogout }) {
   const isLivestock = activeWorkspace === 'LIVESTOCK'
   const items = [
     ...(isLivestock ? [
-      { path: '/livestock', icon: 'pets', label: workspaceText(language, 'LIVESTOCK') },
+      { path: '/livestock', icon: 'cattle', label: workspaceText(language, 'LIVESTOCK') },
       { path: '/barns', icon: 'barn', label: barnText(language, 'barns') },
     ] : [{ path: '/pets', icon: 'pets', label: workspaceText(language, 'petsNav') }]),
     { path: '/reminders', icon: 'reminders', label: t('Reminders') },

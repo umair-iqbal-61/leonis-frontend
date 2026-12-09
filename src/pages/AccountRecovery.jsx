@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PasswordField from '../components/PasswordField'
-import PublicLayout from '../components/PublicLayout'
+import AccountFrame from '../components/AccountFrame'
 import { useAccountEmailOptions } from '../hooks/useAccountEmailOptions'
 import { useLanguage } from '../hooks/useLanguage'
 import { emailError, emailText } from '../lib/accountEmail'
@@ -49,17 +49,16 @@ export default function AccountRecovery({ mode }) {
     }
   }
 
-  return <PublicLayout showLogin={false}>
-    <section className="mx-auto max-w-115 px-6 py-12 md:py-20">
-      <h1 className="text-3xl font-semibold">{t(verify ? 'verifyTitle' : reset ? 'resetTitle' : 'forgotTitle')}</h1>
-      {!complete && <p className="mt-3 text-sm text-muted">{t(verify ? needsToken ? 'verifyHint' : 'pending' : reset ? 'passwordHint' : 'forgotHint')}</p>}
+  return <AccountFrame title={t(verify ? 'verifyTitle' : reset ? 'resetTitle' : 'forgotTitle')}
+    icon={verify ? 'mail' : 'key'} description={!complete ? t(verify ? needsToken ? 'verifyHint' : 'pending' : reset ? 'passwordHint' : 'forgotHint') : undefined}>
       {!complete && verify && !needsToken && typeof state?.sent === 'boolean' && !result && <p role="status" className="mt-3">{t(state.sent ? 'sent' : 'sendFailed')}</p>}
-      {result && <p role="status" className="mt-4 rounded-xl border border-line p-3">{t(result)}</p>}
-      {error && <p role="alert" className="mt-4 text-rose-700 dark:text-rose-300">{emailError(language, error)}</p>}
-      {!complete && reset && !token && <p role="alert" className="mt-4">{t('invalidLink')}</p>}
+      {result && <p role="status" className="rounded-xl bg-v2-muted-surface p-3 text-sm">{t(result)}</p>}
+      {error && <p role="alert" className="v2-feedback">{emailError(language, error)}</p>}
+      {!complete && reset && !token && <p role="alert" className="v2-feedback">{t('invalidLink')}</p>}
+      {!complete && !needsToken && !reset && status === 'loading' && <p role="status" className="text-sm text-v2-muted">{t('load')}</p>}
       {!complete && !needsToken && !reset && status === 'disabled' && <p role="status" className="mt-4">{t('disabled')}</p>}
-      {!complete && !needsToken && !reset && status === 'error' && <p role="alert" className="mt-4">{t('error')}</p>}
-      {!complete && (reset ? needsToken : canSend) && <form className="mt-6 grid gap-5" onSubmit={submit}>
+      {!complete && !needsToken && !reset && status === 'error' && <p role="alert" className="v2-feedback">{t('error')}</p>}
+      {!complete && (reset ? needsToken : canSend) && <form aria-busy={busy} className="v2-auth-form" onSubmit={submit}>
         {needsToken ? <PasswordField value={password} onChange={event => setPassword(event.target.value)}
           autoComplete={reset ? 'new-password' : 'current-password'} minLength={reset ? 8 : undefined} />
           : <label className="grid gap-2">{t(verify ? 'username' : 'email')}
@@ -68,11 +67,10 @@ export default function AccountRecovery({ mode }) {
           </label>}
         <button className={marketPrimary} disabled={busy}>{t(busy ? 'pleaseWait' : verify ? needsToken ? 'confirmEmail' : 'resend' : reset ? 'savePassword' : 'sendReset')}</button>
       </form>}
-      <div className="mt-5 flex flex-wrap gap-x-5 text-sm text-accent underline">
+      <div className="flex flex-wrap gap-x-5 border-t border-v2-line pt-2 text-sm text-v2-accent underline underline-offset-4">
         <Link to="/login" state={state} className="inline-flex min-h-11 items-center">{t('backToLogin')}</Link>
         {reset && !complete && <Link to="/forgot-password" className="inline-flex min-h-11 items-center">{t('sendReset')}</Link>}
         {verify && needsToken && !complete && <Link to="/verify-email" replace className="inline-flex min-h-11 items-center">{t('resend')}</Link>}
       </div>
-    </section>
-  </PublicLayout>
+  </AccountFrame>
 }

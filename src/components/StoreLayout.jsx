@@ -37,5 +37,5 @@ export default function StoreLayout({ session, setSession, children }) {
     {children}
   </div>
   return session ? <Dashboard setSession={setSession}>{content}</Dashboard>
-    : <PublicLayout commerce><div className="px-4 py-6 md:px-6 md:py-10">{content}</div></PublicLayout>
+    : <PublicLayout><div className="px-4 py-6 md:px-6 md:py-10">{content}</div></PublicLayout>
 }

@@ -5,6 +5,7 @@ import PetCard from '../../components/PetCard'
 import WorkspaceIcon from '../../components/WorkspaceIcon'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
+import { barnText } from '../../lib/barn'
 import { workspaceText } from '../../lib/workspace'
 
 export default function PetList({ workspace = 'PETS' }) {
@@ -36,15 +37,18 @@ export default function PetList({ workspace = 'PETS' }) {
         <div>
           <h1 className="v2-title flex flex-wrap items-center gap-x-3 xl:text-(length:--leonis-type-greeting) xl:leading-(--leonis-leading-greeting)">
             {w(livestock ? 'yourCattle' : 'yourPets')}
-            {!livestock && <WorkspaceIcon name="pets" className="size-7 shrink-0 text-v2-accent" />}
+            <WorkspaceIcon name={livestock ? 'cattle' : 'pets'} className="size-7 shrink-0 text-v2-accent" />
           </h1>
           {!loading && !error && visiblePets.length > 0 && (
             <p className="mt-1 text-sm text-v2-muted">{t(visiblePets.length === 1 ? 'animalCountSingle' : 'animalCount', { value: visiblePets.length })}</p>
           )}
         </div>
-        {!empty && <Link to={addPath} className="v2-primary text-sm">
+        <div className="flex flex-wrap gap-3">
+          {livestock && <Link className="v2-action text-sm" to="/barns"><WorkspaceIcon name="barn" className="size-4" />{barnText(language, 'barns')}</Link>}
+          {!empty && <Link to={addPath} className="v2-primary text-sm">
           <WorkspaceIcon name="plus" className="size-4 shrink-0" />{addLabel}
-        </Link>}
+          </Link>}
+        </div>
       </header>
       {loading && <div role="status" className="v2-panel min-h-36 text-v2-muted">{t('load')}</div>}
       {error && (
@@ -59,7 +63,7 @@ export default function PetList({ workspace = 'PETS' }) {
       )}
       {empty && (
         <div className="v2-panel grid min-h-66 content-center justify-items-center gap-4 text-center">
-          <span className="grid size-13 place-items-center rounded-2xl bg-v2-honey text-v2-accent"><WorkspaceIcon name="pets" /></span>
+          <span className="grid size-13 place-items-center rounded-2xl bg-v2-honey text-v2-accent"><WorkspaceIcon name={livestock ? 'cattle' : 'pets'} /></span>
           <div>
             <h2 className="v2-heading">{w(livestock ? 'emptyCattle' : 'emptyPets')}</h2>
             <p className="mt-1 text-sm text-v2-muted">{w(livestock ? 'cattleIntro' : 'petIntro')}</p>
