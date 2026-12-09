@@ -40,7 +40,7 @@ function Product({ id }) {
   return <article className="min-w-0">
     <Link className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-v2-accent hover:underline" to="/store">{t('browse')}</Link>
     <div className="grid items-start gap-7 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
-      <CommerceGallery photos={item.photos} title={item.name} fallback={t('noPhotos')} photoLabel={number => t('photoAlt', { number })} fit="object-contain" />
+      <CommerceGallery photos={item.photos} title={item.name} fallback={t('noPhotos')} photoLabel={number => t('photoAlt', { number })} fit="object-contain" frame="aspect-[3/2]" />
       <div className="min-w-0">
         <p className="text-sm font-medium text-v2-muted">{t(item.category)}</p>
         <h1 className="v2-title mt-2 wrap-anywhere md:text-[clamp(2.25rem,3.75vw,3.25rem)] md:leading-[1.06]">{item.name}</h1>

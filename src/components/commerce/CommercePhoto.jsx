@@ -15,10 +15,10 @@ export default function CommercePhoto({ src, alt = '', fallback, lazy, fit = 'ob
   </div>
 }
 
-export function CommerceGallery({ photos, title, fallback, photoLabel, fit }) {
+export function CommerceGallery({ photos, title, fallback, photoLabel, fit, frame = 'aspect-[4/3]' }) {
   const [selected, setSelected] = useState(0)
   return <div className="min-w-0">
-    <CommercePhoto className="aspect-[4/3] rounded-2xl border border-v2-line" src={photos[selected]?.url} alt={title} fallback={fallback} fit={fit} />
+    <CommercePhoto className={`${frame} rounded-2xl border border-v2-line`} src={photos[selected]?.url} alt={title} fallback={fallback} fit={fit} />
     {photos.length > 1 && <div className="mt-3 flex flex-wrap gap-3">
       {photos.map((image, index) => <button type="button" key={image.id} aria-label={photoLabel(index + 1)}
         aria-pressed={selected === index} onClick={() => setSelected(index)}

@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useId, useState } from 'react'
 import WorkspaceIcon from '../WorkspaceIcon'
 import { useLanguage } from '../../hooks/useLanguage'
 import { recordText } from '../../lib/recordLanguage'
-import { apiFetch } from '../../lib/api'
 import { formatWeight } from '../../lib/weight'
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -26,32 +25,19 @@ function ChartReading({ active, payload, label, formatDate, formatReading }) {
   )
 }
 
-export default function WeightChart({ petId, revision, compact = false }) {
+export default function WeightChart({ result, compact = false }) {
   const { language } = useLanguage()
   const t = key => recordText(language, key)
-  const [result, setResult] = useState(null)
+  const headingId = useId()
   const [range, setRange] = useState(30)
   const locale = language === 'ur' ? 'ur-PK' : 'en-GB'
   const formatDate = (date, options) => new Intl.DateTimeFormat(locale, options || { day: 'numeric', month: 'short' }).format(date)
   const formatReading = weight => `${formatWeight(weight, language)} ${t('kg')}`
 
-  useEffect(() => {
-    const controller = new AbortController()
-    apiFetch(`/pets/${petId}/weights`, { signal: controller.signal })
-      .then(({ data }) => {
-        if (!controller.signal.aborted) setResult({ petId, revision, data })
-      })
-      .catch(error => {
-        if (!controller.signal.aborted) setResult({ petId, revision, error: error.message })
-      })
-    return () => controller.abort()
-  }, [petId, revision])
-
-  const ready = result?.petId === petId && result?.revision === revision
   const from = new Date()
   if (range !== null) from.setDate(from.getDate() - range)
   const plotSize = compact ? 'h-38 sm:h-46' : 'h-48 sm:h-55'
-  const data = (ready ? result.data ?? [] : [])
+  const data = (result?.data ?? [])
     .filter(item => item.weight != null && item.weight !== '')
     .map(item => ({ id: item.id, date: Date.parse(item.createdAt), weight: Number(item.weight) }))
     .filter(item => Number.isFinite(item.date) && Number.isFinite(item.weight) && (range === null || item.date >= from.getTime()))
@@ -74,11 +60,11 @@ export default function WeightChart({ petId, revision, compact = false }) {
   )
 
   return (
-    <section className="min-w-0 space-y-4">
+    <section className="min-w-0 space-y-4" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 className="v2-heading flex items-center gap-2.5"><WorkspaceIcon name="chart" className="size-6 shrink-0 text-v2-accent" />{t('weightHistory')}</h2>
+            <h2 id={headingId} className="v2-heading flex items-center gap-2.5"><WorkspaceIcon name="chart" className="size-6 shrink-0 text-v2-accent" />{t('weightHistory')}</h2>
             {data.length >= 2 && <span className="rounded-md bg-v2-muted-surface px-2 py-1 text-xs text-v2-muted">{t('kg')}</span>}
           </div>
           {trend !== null && <p className="mt-1 text-xs text-v2-muted">
@@ -95,7 +81,7 @@ export default function WeightChart({ petId, revision, compact = false }) {
           ))}
         </div>
       </div>
-      {!ready ? <p role="status" className={`grid place-items-center text-sm text-v2-muted ${plotSize}`}>{t('load')}</p>
+      {!result ? <p role="status" className={`grid place-items-center text-sm text-v2-muted ${plotSize}`}>{t('load')}</p>
         : result.error ? <p role="alert" className="rounded-xl bg-v2-danger-surface p-4 text-sm text-v2-danger">{result.error}</p>
         : data.length === 0 ? <p className={`grid place-items-center rounded-xl border border-dashed border-v2-line bg-v2-canvas p-5 text-center text-sm text-v2-muted ${plotSize}`}>{t('noWeights')}</p>
         : data.length === 1 ? (

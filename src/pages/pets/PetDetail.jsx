@@ -1,3 +1,4 @@
+import { useWeightReadings } from '../../hooks/useWeightReadings'
 import { formatWeight } from '../../lib/weight'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -51,6 +52,7 @@ function PetProfile({ id }) {
   const [weightRevision, setWeightRevision] = useState(0)
   const avatarRef = useRef()
   const contentRef = useRef(null)
+  const weightReadings = useWeightReadings(id, weightRevision, Boolean(pet) && ['Overview', 'Chart'].includes(activeTab))
   const refreshWeightChart = () => setWeightRevision(value => value + 1)
 
   useEffect(() => {
@@ -222,7 +224,7 @@ function PetProfile({ id }) {
             <div className="grid min-w-0 gap-(--leonis-grid-gap) xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
               <div className="v2-panel">
                 <Suspense fallback={<p role="status" className="min-h-60 text-v2-muted">{t('load')}</p>}>
-                  <WeightChart petId={id} revision={weightRevision} compact />
+                  <WeightChart result={weightReadings} compact />
                 </Suspense>
               </div>
               <div className="grid min-w-0 content-start gap-(--leonis-grid-gap)">
@@ -248,7 +250,7 @@ function PetProfile({ id }) {
               </div>
             </div>
             <div className="grid min-w-0 items-start gap-(--leonis-grid-gap) xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-              <PetRecentRecords petId={id} language={language} onAdd={tab => openRecord(tab, true)} />
+              <PetRecentRecords petId={id} language={language} weightReadings={weightReadings} onAdd={tab => openRecord(tab, true)} />
               {pet.notes && <section className="v2-panel shadow-(--leonis-shadow-sm)">
                 <h2 className="v2-heading flex items-center gap-2.5"><WorkspaceIcon name="records" className="size-6 shrink-0 text-v2-accent" />{t('notes')}</h2>
                 <p dir="auto" className="mt-3 rounded-xl bg-v2-muted-surface p-3 whitespace-pre-wrap text-sm text-v2-muted wrap-anywhere">{pet.notes}</p>
@@ -260,7 +262,7 @@ function PetProfile({ id }) {
         {activeTab === 'Weight' && <WeightLog petId={id} startAdding={startAdding} onChange={refreshWeightChart} />}
         {activeTab === 'Chart' && (
           <Suspense fallback={<p role="status" className="min-h-60 text-v2-muted">{t('load')}</p>}>
-            <WeightChart petId={id} revision={weightRevision} />
+            <WeightChart result={weightReadings} />
           </Suspense>
         )}
         {activeTab === 'Vet Visits' && <VetVisits petId={id} />}

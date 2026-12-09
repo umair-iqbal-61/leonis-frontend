@@ -27,7 +27,7 @@ export default function Landing() {
           <p className="max-w-105 text-sm leading-relaxed text-v2-muted sm:text-base xl:text-lg">{t('homeDescription')}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link to="/signup" className="v2-primary text-sm">{t('getStarted')}<WorkspaceIcon name="arrow" className="size-4 rtl:rotate-180" /></Link>
-            <a href="#how" className="inline-flex min-h-11 items-center text-sm font-semibold text-v2-accent underline underline-offset-4">{t('seeWorkflow')}</a>
+            <a href="#how" className="inline-flex min-h-11 items-center text-sm font-semibold text-v2-ink underline underline-offset-4">{t('seeWorkflow')}</a>
           </div>
         </div>
         <figure className="v2-editorial-photo v2-card-media relative aspect-[4/3] min-w-0 overflow-hidden bg-v2-honey md:aspect-auto">

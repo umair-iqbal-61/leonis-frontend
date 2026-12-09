@@ -9,15 +9,18 @@ const recordTypes = [
   { endpoint: 'weights', label: 'weight', icon: 'scale', tint: 'bg-v2-lavender text-v2-lavender-ink' },
 ]
 
-export default function PetRecentRecords({ petId, language, onAdd }) {
-  const [results, setResults] = useState(null)
+export default function PetRecentRecords({ petId, language, weightReadings, onAdd }) {
+  const [meals, setMeals] = useState(null)
   const t = key => recordText(language, key)
 
   useEffect(() => {
     const controller = new AbortController()
-    Promise.allSettled(recordTypes.map(({ endpoint }) => apiFetch(`/pets/${petId}/${endpoint}`, { signal: controller.signal })))
-      .then(responses => {
-        if (!controller.signal.aborted) setResults(responses)
+    apiFetch(`/pets/${petId}/meals`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setMeals({ data })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMeals({ error: true })
       })
     return () => controller.abort()
   }, [petId])
@@ -27,11 +30,11 @@ export default function PetRecentRecords({ petId, language, onAdd }) {
   return (
     <section className="v2-panel shadow-(--leonis-shadow-sm)">
       <h2 className="v2-heading flex items-center gap-2.5"><WorkspaceIcon name="clock" className="size-6 shrink-0 text-v2-accent" />{t('recentRecords')}</h2>
-      {!results ? <p role="status" className="mt-2 text-sm text-v2-muted">{t('load')}</p> : (
+      {!meals || !weightReadings ? <p role="status" className="mt-2 text-sm text-v2-muted">{t('load')}</p> : (
         <ul className="mt-2 divide-y divide-v2-line">
-          {recordTypes.map(({ endpoint, label, icon, tint }, index) => {
-            const result = results[index]
-            const latest = result.status === 'fulfilled' && result.value.data?.reduce((newest, item) =>
+          {recordTypes.map(({ endpoint, label, icon, tint }) => {
+            const result = endpoint === 'meals' ? meals : weightReadings
+            const latest = result.data?.reduce((newest, item) =>
               !newest || Date.parse(item.createdAt) > Date.parse(newest.createdAt) ? item : newest, null)
             const value = latest && (endpoint === 'meals' ? latest.amount : `${formatWeight(latest.weight, language)} ${t('kg')}`)
             return (
@@ -41,7 +44,7 @@ export default function PetRecentRecords({ petId, language, onAdd }) {
                   <p className="text-sm font-semibold wrap-anywhere"><bdi>{latest?.name || t(label)}</bdi></p>
                   <p className="text-xs text-v2-muted">
                     {latest ? <time dateTime={latest.createdAt}>{date.format(new Date(latest.createdAt))}</time>
-                      : result.status === 'rejected' ? t('error') : t(endpoint === 'meals' ? 'noMeals' : 'noWeights')}
+                      : result.error ? t('error') : t(endpoint === 'meals' ? 'noMeals' : 'noWeights')}
                   </p>
                 </div>
                 {value && <bdi className={`max-w-full rounded-lg px-2 py-1 text-sm wrap-anywhere ${tint}`}>{value}</bdi>}
