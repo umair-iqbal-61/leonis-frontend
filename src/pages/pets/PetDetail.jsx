@@ -152,9 +152,9 @@ function PetProfile({ id }) {
           : 'grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:gap-x-4'}`}>
         <div className={`relative aspect-square overflow-hidden bg-v2-surface
           ${overview ? 'self-start rounded-2xl rounded-ee-3xl sm:row-span-2 sm:aspect-[4/3] sm:self-center xl:row-span-1' : 'rounded-xl'}`}>
-          <PetImage src={pet.avatarUrl} alt={pet.name} loading="eager" />
+          <PetImage species={pet.species} src={pet.avatarUrl} alt={pet.name} loading="eager" />
           {overview && <button type="button" onClick={() => avatarRef.current?.click()} disabled={uploading}
-            className="absolute end-2 bottom-2 grid size-11 cursor-pointer place-items-center rounded-full border border-v2-control bg-v2-raised text-v2-ink hover:bg-v2-muted-surface focus-visible:outline-offset-0"
+            className={`v2-glass ${pet.avatarUrl ? 'v2-glass-photo' : ''} absolute end-2 bottom-2 grid size-11 cursor-pointer place-items-center rounded-full border border-v2-control text-v2-ink focus-visible:outline-offset-0`}
             aria-label={t('changePhoto')}>
             <WorkspaceIcon name="camera" />
           </button>}
@@ -207,7 +207,7 @@ function PetProfile({ id }) {
         ) : (
           <button key={tab} type="button" aria-pressed={activeTab === tab} aria-controls="record-content"
             onClick={() => selectRecord(tab)}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm font-medium text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink
+            className="v2-nav-state inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm font-medium text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink
               aria-pressed:bg-v2-selected aria-pressed:font-semibold aria-pressed:text-v2-selected-ink">
             {sectionIcons[tab] && <WorkspaceIcon name={sectionIcons[tab]} className="size-4 shrink-0" />}
             {label(tab)}

@@ -10,8 +10,8 @@ export default function ListingCard({ item, owner = false }) {
   const t = key => marketText(language, key)
   return <article className="min-w-0">
     <Link to={owner ? `/marketplace/mine/${item.id}` : `/marketplace/${item.id}`}
-      className="group block h-full rounded-2xl border border-v2-line bg-v2-surface p-1 hover:border-v2-control">
-      <CommercePhoto src={item.photos[0]?.url} fallback={t('noPhoto')} lazy className="aspect-[4/3] rounded-xl" />
+      className="v2-clickable-card group block h-full rounded-2xl border border-v2-line bg-v2-surface p-1 hover:border-v2-control">
+      <CommercePhoto src={item.photos[0]?.url} fallback={t('noPhoto')} lazy fit="object-contain sm:object-cover" className="v2-card-media aspect-[4/3] rounded-xl" />
       <div className="px-2.5 pb-3 pt-3 sm:px-3">
         <h2 className="v2-heading text-xl wrap-anywhere group-hover:text-v2-accent sm:text-2xl">{item.title}</h2>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">

@@ -50,9 +50,11 @@ export default function WeightChart({ petId, revision, compact = false }) {
   const ready = result?.petId === petId && result?.revision === revision
   const from = new Date()
   if (range !== null) from.setDate(from.getDate() - range)
+  const plotSize = compact ? 'h-38 sm:h-46' : 'h-48 sm:h-55'
   const data = (ready ? result.data ?? [] : [])
+    .filter(item => item.weight != null && item.weight !== '')
     .map(item => ({ id: item.id, date: Date.parse(item.createdAt), weight: Number(item.weight) }))
-    .filter(item => range === null || item.date >= from.getTime())
+    .filter(item => Number.isFinite(item.date) && Number.isFinite(item.weight) && (range === null || item.date >= from.getTime()))
     .sort((a, b) => a.date - b.date)
   const trend = data.length >= 2 ? data.at(-1).weight - data[0].weight : null
 
@@ -83,34 +85,34 @@ export default function WeightChart({ petId, revision, compact = false }) {
             <bdi>{trend > 0 ? '↑' : trend < 0 ? '↓' : '→'} {formatWeight(Math.abs(trend), language)} {t('overPeriod')}</bdi>
           </p>}
         </div>
-        <div className="flex max-w-full flex-wrap rounded-[var(--leonis-radius-full)] border border-v2-line bg-v2-canvas p-1"
+        <div className="v2-glass flex max-w-full flex-wrap rounded-full border border-v2-line p-1"
           role="group" aria-label={t('chartRange')}>
           {ranges.map(item => (
             <button key={item.label} type="button" aria-pressed={range === item.days} onClick={() => setRange(item.days)}
-              className="min-h-11 min-w-11 cursor-pointer rounded-full px-3 text-xs font-medium text-v2-muted hover:text-v2-ink
+              className="v2-nav-state min-h-11 min-w-11 cursor-pointer rounded-full px-3 text-xs font-medium text-v2-muted hover:text-v2-ink
                 aria-pressed:bg-v2-selected aria-pressed:text-v2-selected-ink"
             >{t(item.label)}</button>
           ))}
         </div>
       </div>
-      {!ready ? <p role="status" className="grid min-h-48 place-items-center text-sm text-v2-muted">{t('load')}</p>
+      {!ready ? <p role="status" className={`grid place-items-center text-sm text-v2-muted ${plotSize}`}>{t('load')}</p>
         : result.error ? <p role="alert" className="rounded-xl bg-v2-danger-surface p-4 text-sm text-v2-danger">{result.error}</p>
-        : data.length === 0 ? <p className="grid min-h-48 place-items-center rounded-xl border border-dashed border-v2-line bg-v2-canvas p-5 text-center text-sm text-v2-muted">{t('noWeights')}</p>
+        : data.length === 0 ? <p className={`grid place-items-center rounded-xl border border-dashed border-v2-line bg-v2-canvas p-5 text-center text-sm text-v2-muted ${plotSize}`}>{t('noWeights')}</p>
         : data.length === 1 ? (
-          <p className="grid min-h-36 content-center gap-1 rounded-xl border border-v2-line bg-v2-canvas px-4 text-center text-v2-muted">
+          <p className={`grid content-center gap-1 rounded-xl border border-v2-line bg-v2-canvas px-4 text-center text-v2-muted ${plotSize}`}>
             <time className="text-sm" dateTime={new Date(data[0].date).toISOString()}>{formatDate(data[0].date, { dateStyle: 'medium' })}</time>
             <strong className="text-2xl text-v2-ink tabular-nums"><bdi>{formatReading(data[0].weight)}</bdi></strong>
           </p>
         ) : (
-          <div className={`min-w-0 text-v2-muted ${compact ? 'h-38 sm:h-46' : 'h-48 sm:h-55'}`} dir="ltr">
+          <div className={`v2-weight-plot min-w-0 text-v2-muted ${plotSize}`} dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data} margin={{ top: 8, right: 14, left: 0, bottom: 0 }} aria-label={t('weightHistory')}>
                 <CartesianGrid strokeDasharray="3 4" stroke="var(--leonis-border)" vertical={false} />
                 <XAxis dataKey="date" type="number" scale="time" minTickGap={18} interval="preserveStartEnd" domain={['dataMin', 'dataMax']}
                   tickFormatter={date => formatDate(date)} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} stroke="currentColor" />
-                <YAxis width={42} tickCount={4} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} stroke="currentColor"
+                <YAxis width={data.reduce((max, item) => Math.max(max, item.weight), 0) >= 1000 ? 50 : 42} tickCount={4} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} stroke="currentColor"
                   domain={[value => Math.max(0, value - 0.2), value => value + 0.2]} tickFormatter={value => formatWeight(value, language)} />
-                <Tooltip content={<ChartReading formatDate={formatDate} formatReading={formatReading} />} />
+                <Tooltip isAnimationActive={false} content={<ChartReading formatDate={formatDate} formatReading={formatReading} />} />
                 <Area type="linear" dataKey="weight" baseValue="dataMin" stroke="var(--leonis-accent-text)" strokeWidth={2}
                   fill="var(--leonis-accent)" fillOpacity={0.14}
                   dot={{ fill: 'var(--leonis-surface)', stroke: 'var(--leonis-accent-text)', r: 3, strokeWidth: 1.5 }}

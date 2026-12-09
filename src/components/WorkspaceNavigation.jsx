@@ -27,7 +27,7 @@ function NavigationLink({ item, rail, onClick }) {
   return (
     <NavLink to={item.path} onClick={onClick}
       title={rail ? item.label : undefined}
-      className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl text-sm font-medium
+      className={({ isActive }) => `v2-nav-state flex min-h-11 items-center gap-3 rounded-xl text-sm font-medium
         ${rail ? 'justify-center xl:justify-start xl:px-3' : 'px-3'}
         ${isActive ? 'bg-v2-selected text-v2-selected-ink font-semibold shadow-(--leonis-shadow-sm)' : 'text-v2-muted hover:bg-v2-muted-surface hover:text-v2-ink'}`}>
       <WorkspaceIcon name={item.icon} className="size-5 shrink-0 text-v2-accent" />
@@ -95,7 +95,7 @@ export default function WorkspaceNavigation({ onLogout }) {
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-svh min-w-0 flex-col overflow-y-auto border-e border-v2-line bg-v2-surface px-2.5 py-5 md:flex xl:px-4 xl:py-9">
+      <aside className="sticky top-0 hidden h-svh self-start min-w-0 flex-col overflow-y-auto border-e border-v2-line bg-v2-surface px-2.5 py-5 md:flex xl:px-4 xl:py-9">
         <div className="grid gap-3 xl:px-2">
           <Brand home={home} label={t('animalsHome')} rail />
           {menuButton('mx-auto grid size-11 cursor-pointer place-items-center rounded-xl text-v2-muted hover:bg-v2-muted-surface xl:hidden')}
@@ -116,7 +116,7 @@ export default function WorkspaceNavigation({ onLogout }) {
       <dialog ref={dialogRef} id={drawerId} data-workspace-drawer aria-label={t('mainNavigation')}
         onClose={() => setOpen(false)} onKeyDown={keepFocusInDrawer}
         onClick={event => { if (event.target === event.currentTarget) closeDrawer() }}
-        className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-none w-[min(21rem,calc(100vw-2rem))] max-w-none bg-v2-surface p-0 text-v2-ink">
+        className="v2-drawer-motion fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-none w-[min(21rem,calc(100vw-2rem))] max-w-none bg-v2-surface p-0 text-v2-ink">
         <div className="flex min-h-full flex-col p-5">
           <div className="flex items-center justify-between gap-3">
             <Brand home={home} label={t('animalsHome')} onClick={closeDrawer} />

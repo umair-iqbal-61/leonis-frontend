@@ -6,11 +6,11 @@ function PhotoContent({ src, alt, fallback, lazy, fit }) {
   if (!src || failed) return <span className="flex flex-col items-center gap-1.5 p-3 text-center text-sm text-v2-muted">
     <WorkspaceIcon name="photo" className="size-7" />{fallback}
   </span>
-  return <img className={`h-full w-full ${fit}`} src={src} alt={alt} loading={lazy ? 'lazy' : undefined} onError={() => setFailed(true)} />
+  return <img className={`absolute inset-0 size-full ${fit}`} src={src} alt={alt} loading={lazy ? 'lazy' : undefined} onError={() => setFailed(true)} />
 }
 
 export default function CommercePhoto({ src, alt = '', fallback, lazy, fit = 'object-cover', className = 'aspect-[4/3]' }) {
-  return <div className={`grid place-items-center overflow-hidden bg-v2-muted-surface ${className}`}>
+  return <div className={`relative grid place-items-center overflow-hidden bg-v2-muted-surface ${className}`}>
     <PhotoContent key={src} src={src} alt={alt} fallback={fallback} lazy={lazy} fit={fit} />
   </div>
 }

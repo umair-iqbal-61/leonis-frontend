@@ -30,6 +30,7 @@ import BarnDetail from './pages/barns/BarnDetail'
 import WorkspaceProvider from './components/WorkspaceProvider'
 import WorkspaceGate from './components/WorkspaceGate'
 import NotFound from './pages/NotFound'
+import RouteEntrance from './components/RouteEntrance'
 import PublicLayout from './components/PublicLayout'
 import { useLanguage } from './hooks/useLanguage'
 import { recordText } from './lib/recordLanguage'
@@ -75,7 +76,7 @@ export default function App() {
 
   return (
     <WorkspaceProvider session={session}><BrowserRouter>
-      <Suspense fallback={<AccountLoading />}><Routes>
+      <Suspense fallback={<AccountLoading />}><RouteEntrance /><Routes>
         <Route path="/" element={!session ? <Landing /> : <Navigate to="/dashboard" />} />
         <Route path="/login" element={!session ? <Login setSession={setSession} /> : <AuthRedirect />} />
         <Route path="/signup" element={!session ? <Signup /> : <AuthRedirect />} />

@@ -64,10 +64,10 @@ export default function Catalogue() {
       : !result.products.data.length ? <CommerceState icon="store">{t('empty')}</CommerceState>
       : <div className="grid gap-4 min-[390px]:grid-cols-2 sm:gap-5 xl:grid-cols-3">{result.products.data.map(product => <article key={product.id} className="flex min-w-0 flex-col rounded-2xl border border-v2-line bg-v2-surface p-1">
         <Link to={`/store/products/${product.id}`} className="group block rounded-xl">
-          <CommercePhoto src={product.photos[0]?.url} fallback={t('noPhotos')} lazy className="aspect-square rounded-xl" />
+          <CommercePhoto src={product.photos[0]?.url} fallback={t('noPhotos')} lazy fit="object-contain" className="aspect-square rounded-xl" />
           <div className="px-2.5 pt-3 sm:px-3">
-            <p className="text-sm text-v2-muted">{t(product.category)} · <bdi>{product.weightGrams / 1000} kg</bdi></p>
-            <h2 className="v2-heading mt-1 text-xl wrap-anywhere group-hover:text-v2-accent sm:text-2xl">{product.name}</h2>
+            <h2 className="v2-heading text-xl wrap-anywhere group-hover:text-v2-accent sm:text-2xl">{product.name}</h2>
+            <p className="mt-1 text-sm text-v2-muted">{t(product.category)} · <bdi>{product.weightGrams / 1000} kg</bdi></p>
           </div>
         </Link>
         {product.requiresQuote && <p className="px-2.5 pt-1 sm:px-3 text-sm text-v2-muted">{t('quoteItem')}</p>}

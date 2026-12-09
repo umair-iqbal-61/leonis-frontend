@@ -195,6 +195,10 @@
   --leonis-z-backdrop: 40;
   --leonis-z-modal: 50;
   --leonis-z-toast: 60;
+  --leonis-motion-lift: -2px;
+  --leonis-motion-rise: 6px;
+  --leonis-motion-dialog-offset: 8px;
+  --leonis-motion-image-scale: 1.025;
   --leonis-motion-press: 100ms;
   --leonis-motion-fast: 140ms;
   --leonis-motion-normal: 180ms;
@@ -274,7 +278,13 @@
     border-color var(--leonis-motion-fast) var(--leonis-ease),
     background-color var(--leonis-motion-fast) var(--leonis-ease);
 
-  &:hover:not(:disabled) { background: var(--leonis-surface-muted); }
+  &:hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) { background: var(--leonis-surface-muted); }
+
+  &:active:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) {
+    background: var(--leonis-selected);
+    border-color: var(--leonis-accent-text);
+    transition-duration: var(--leonis-motion-press);
+  }
 
 }
 
@@ -284,12 +294,15 @@
   background: var(--leonis-primary);
   color: var(--leonis-on-primary);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) {
     border-color: var(--leonis-primary-hover);
     background: var(--leonis-primary-hover);
   }
 
-  &:active:not(:disabled) { background: var(--leonis-primary-pressed); }
+  &:active:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) {
+    background: var(--leonis-primary-pressed);
+    border-color: var(--leonis-primary-pressed);
+  }
 }
 
 @utility v2-title {
@@ -443,12 +456,14 @@
     border: 1px solid var(--leonis-border-control);
     border-radius: 9999px;
     background: var(--leonis-surface-muted);
+    transition: background-color var(--leonis-motion-normal) var(--leonis-ease), border-color var(--leonis-motion-normal) var(--leonis-ease);
   }
 
   & span {
     position: absolute;
     top: 14px;
     inset-inline-start: 6px;
+    transition: transform var(--leonis-motion-normal) var(--leonis-ease), background-color var(--leonis-motion-normal) var(--leonis-ease);
     width: 16px;
     height: 16px;
     border-radius: 9999px;
@@ -456,8 +471,9 @@
   }
 
   &[aria-checked='true']::before { background: var(--leonis-primary); border-color: var(--leonis-primary); }
-  &[aria-checked='true'] span { background: var(--leonis-on-primary); inset-inline-start: 22px; }
-  &:disabled { cursor: wait; }
+  &[aria-checked='true'] span { background: var(--leonis-on-primary); transform: translateX(16px); }
+  &:dir(rtl)[aria-checked='true'] span { transform: translateX(-16px); }
+  &[aria-disabled='true'] { cursor: wait; }
 
   @media (forced-colors: active) {
     &::before { border-color: ButtonText; }
@@ -471,4 +487,110 @@
   @apply grid min-w-0 gap-4;
   & label { @apply grid min-w-0 gap-2 text-sm font-medium; }
   & :is(input, select) { @apply v2-field; }
+}
+
+@utility v2-nav-state {
+  transition: background-color var(--leonis-motion-normal) var(--leonis-ease), color var(--leonis-motion-normal) var(--leonis-ease);
+
+  @media (forced-colors: active) {
+    &:is([aria-current="page"], [aria-pressed="true"]) { outline: 2px solid Highlight; outline-offset: -3px; }
+  }
+}
+
+@utility v2-glass {
+  background: var(--leonis-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--leonis-glass-edge), var(--leonis-shadow-sm);
+
+  @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+    box-shadow: none;
+  }
+}
+
+@utility v2-glass-photo {
+  border-color: var(--leonis-border-control);
+  transition: background-color var(--leonis-motion-fast) var(--leonis-ease), border-color var(--leonis-motion-fast) var(--leonis-ease);
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+      background: var(--leonis-glass-fill);
+      -webkit-backdrop-filter: blur(var(--leonis-glass-blur)) saturate(var(--leonis-glass-saturation));
+      backdrop-filter: blur(var(--leonis-glass-blur)) saturate(var(--leonis-glass-saturation));
+    }
+  }
+
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid ButtonText;
+  }
+}
+
+@layer utilities {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .v2-clickable-card {
+      transition: transform var(--leonis-motion-normal) var(--leonis-ease), box-shadow var(--leonis-motion-normal) var(--leonis-ease);
+    }
+
+    .v2-clickable-card:hover {
+      transform: translateY(var(--leonis-motion-lift));
+      box-shadow: var(--leonis-shadow-md);
+    }
+
+    .v2-card-media img { transition: transform var(--leonis-motion-shared) var(--leonis-ease); }
+    .v2-clickable-card:hover .v2-card-media img, .v2-editorial-photo:hover img { transform: scale(var(--leonis-motion-image-scale)); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .v2-dialog-motion[open] {
+      animation: v2-dialog-enter var(--leonis-motion-overlay) var(--leonis-ease-enter);
+    }
+
+    .v2-drawer-motion[open] {
+      animation: v2-drawer-enter var(--leonis-motion-overlay) var(--leonis-ease-enter);
+      --drawer-from: -100%;
+    }
+
+    .v2-drawer-motion[open]:dir(rtl) { --drawer-from: 100%; }
+
+    :is(.v2-dialog-motion, .v2-drawer-motion)[open]::backdrop {
+      animation: v2-backdrop-enter var(--leonis-motion-overlay) var(--leonis-ease-enter);
+    }
+
+    .v2-weight-plot :is(.recharts-area-area, .recharts-area-curve) {
+      animation: v2-content-appear var(--leonis-motion-chart) var(--leonis-ease-enter);
+    }
+
+    .v2-assistant-message {
+      transition: opacity var(--leonis-motion-normal) var(--leonis-ease-enter);
+      @starting-style { opacity: .65; }
+    }
+
+    .v2-editorial-mark > svg {
+      animation: v2-editorial-enter var(--leonis-motion-route) var(--leonis-ease-enter);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
+
+@keyframes v2-dialog-enter {
+  from { transform: translateY(var(--leonis-motion-dialog-offset)); opacity: .86; }
+}
+
+@keyframes v2-drawer-enter {
+  from { transform: translateX(var(--drawer-from)); }
+}
+
+@keyframes v2-backdrop-enter {
+  from { opacity: 0; }
+}
+
+@keyframes v2-content-appear {
+  from { opacity: .45; }
+}
+
+@keyframes v2-editorial-enter {
+  from { transform: translateY(var(--leonis-motion-rise)); opacity: .65; }
 }

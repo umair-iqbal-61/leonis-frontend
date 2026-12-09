@@ -15,9 +15,9 @@ export function CommerceHeading({ title, description, children }) {
 
 export function CommerceNav({ label, links }) {
   return <nav aria-label={label} className="border-b border-v2-line pb-3">
-    <div className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-v2-line bg-v2-muted-surface p-1 max-sm:[&>a]:grow">
+    <div className="v2-glass inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-v2-line p-1 max-sm:[&>a]:grow">
       {links.map(({ path, title, icon, count, end = true }) => <NavLink key={title} to={path} end={end}
-        className={({ isActive }) => `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold sm:px-4 ${isActive ? 'bg-v2-primary text-v2-on-primary' : 'text-v2-ink hover:bg-v2-surface'}`}>
+        className={({ isActive }) => `v2-nav-state inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold sm:px-4 ${isActive ? 'bg-v2-primary text-v2-on-primary' : 'text-v2-ink hover:bg-v2-surface'}`}>
         <WorkspaceIcon name={icon} className="size-4 shrink-0" />
         {title}{count > 0 && <bdi>({count})</bdi>}
       </NavLink>)}

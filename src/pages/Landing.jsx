@@ -30,17 +30,17 @@ export default function Landing() {
             <a href="#how" className="inline-flex min-h-11 items-center text-sm font-semibold text-v2-accent underline underline-offset-4">{t('seeWorkflow')}</a>
           </div>
         </div>
-        <figure className="relative aspect-[4/3] min-w-0 overflow-hidden bg-v2-honey md:aspect-auto">
+        <figure className="v2-editorial-photo v2-card-media relative aspect-[4/3] min-w-0 overflow-hidden bg-v2-honey md:aspect-auto">
           <img className="absolute inset-0 size-full object-cover object-[54%_50%]" src="/leonis-cat.jpg" alt={t('homePhoto')} fetchPriority="high" width="1800" height="1200" />
-          <figcaption className="absolute end-3 bottom-3 max-w-[calc(100%-1.5rem)] rounded-lg bg-v2-surface px-2">
-            <a className="inline-flex min-h-11 items-center text-xs text-v2-muted underline underline-offset-2" href="https://unsplash.com/photos/sleeping-orange-and-white-cat-by-window-YMEC22V5uLE">{t('homePhotoCredit')}</a>
+          <figcaption className="v2-glass v2-glass-photo absolute end-3 bottom-3 max-w-[calc(100%-1.5rem)] rounded-lg px-2">
+            <a className="inline-flex min-h-11 items-center text-xs text-v2-ink underline underline-offset-2" href="https://unsplash.com/photos/sleeping-orange-and-white-cat-by-window-YMEC22V5uLE">{t('homePhotoCredit')}</a>
           </figcaption>
         </figure>
       </section>
       <div className="mx-auto max-w-330 px-5 sm:px-8">
         <section className="grid gap-6 py-9 sm:py-12 md:grid-cols-3 md:gap-9 xl:py-16" aria-label={t('records')}>
           {features.map(([key, icon]) => (
-            <article key={key} className="grid content-start gap-3 border-t border-v2-line pt-4">
+            <article key={key} className="v2-editorial-mark grid content-start gap-3 border-t border-v2-line pt-4">
               <WorkspaceIcon name={icon} className="size-6 text-v2-accent" />
               <h2 className="v2-heading">{t(key)}</h2><p className="max-w-prose text-sm leading-relaxed text-v2-muted">{t(key + 'Text')}</p>
             </article>

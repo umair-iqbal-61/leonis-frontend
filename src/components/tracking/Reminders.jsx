@@ -293,7 +293,7 @@ export default function Reminders({ petId }) {
                   <button type="button" disabled={adding} onClick={() => openForm(r)}
                     className="v2-action text-sm">{t('edit')}</button>
                   {/* Toggle */}
-                  <button type="button" disabled={adding} data-reminder-switch role="switch" aria-checked={r.isActive} aria-label={`${t('toggleReminder')}: ${r.title}`}
+                  <button type="button" aria-disabled={adding} data-reminder-switch role="switch" aria-checked={r.isActive} aria-label={`${t('toggleReminder')}: ${r.title}`}
                     onClick={() => toggleActive(r)} className="v2-reminder-switch">
                     <span aria-hidden="true" />
                   </button>

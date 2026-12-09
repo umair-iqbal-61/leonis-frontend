@@ -63,7 +63,7 @@ export default function Chat({ pet }) {
             </div>
           </div>
         ) : messages.map((message, index) => (
-          <div key={index} className={`min-w-0 text-[15px] leading-[1.75] wrap-anywhere max-md:text-[14px] ${message.role === 'user'
+          <div key={index} className={`min-w-0 text-[15px] leading-[1.75] wrap-anywhere max-md:text-[14px] ${message.role === 'assistant' ? 'v2-assistant-message' : ''} ${message.role === 'user'
             ? 'self-end max-w-[min(90%,70ch)] rounded-2xl bg-v2-selected px-4 py-3 text-v2-selected-ink whitespace-pre-wrap'
             : 'self-start w-full max-w-[70ch] rounded-2xl bg-v2-canvas px-4 py-3 text-v2-ink'}`} dir="auto">
             {message.role === 'user' ? <p>{message.content}</p> : (

@@ -157,7 +157,7 @@ export default function PhotoGallery({ petId }) {
         </div>
       )}
       {preview && (
-        <dialog ref={dialogRef} className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-v2-surface p-0 text-v2-ink open:flex open:flex-col sm:inset-0 sm:m-auto sm:h-[min(88dvh,46rem)] sm:w-[min(94vw,52rem)] sm:rounded-3xl sm:border sm:border-v2-line"
+        <dialog ref={dialogRef} className="v2-dialog-motion fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-v2-surface p-0 text-v2-ink open:flex open:flex-col sm:inset-0 sm:m-auto sm:h-[min(88dvh,46rem)] sm:w-[min(94vw,52rem)] sm:rounded-3xl sm:border sm:border-v2-line"
           onClose={() => { setPreview(null); setEditingTitle(false); setTitleError('') }}
           onCancel={event => { if (deleting || savingTitle) event.preventDefault() }} aria-label={t('animalPhoto')}>
           <img className="min-h-0 w-full flex-1 bg-v2-canvas object-contain" src={preview.url} alt={preview.title || t('animalPhoto')} />

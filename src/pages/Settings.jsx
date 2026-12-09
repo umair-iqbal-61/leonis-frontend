@@ -165,7 +165,7 @@ function Preferences() {
     <fieldset className="flex flex-wrap items-center justify-between gap-4 py-6">
       <legend className="sr-only">{t('theme')}</legend>
       <span aria-hidden="true" className="font-semibold">{t('theme')}</span>
-      <div className="flex flex-wrap gap-2">
+      <div className="v2-glass flex flex-wrap gap-1 rounded-2xl border border-v2-line p-1">
         {['light', 'dark'].map(theme => {
           const selected = dark === (theme === 'dark')
           return <button key={theme} type="button" className={selected ? marketPrimary : marketButton}
@@ -202,7 +202,7 @@ export default function Settings({ setSession }) {
       <nav aria-label={t('title')} className="flex min-w-0 flex-wrap gap-1 rounded-2xl border border-v2-line bg-v2-surface p-2 lg:grid">
         {Object.entries(sections).map(([key, icon]) => <Link key={key} to={key === 'account' ? '/settings' : `/settings?section=${key}`}
           aria-current={key === section ? 'page' : undefined}
-          className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold wrap-anywhere ${key === section ? 'bg-v2-selected text-v2-selected-ink' : 'text-v2-muted hover:bg-v2-muted-surface'}`}>
+          className={`v2-nav-state flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold wrap-anywhere ${key === section ? 'bg-v2-selected text-v2-selected-ink' : 'text-v2-muted hover:bg-v2-muted-surface'}`}>
           <WorkspaceIcon name={icon} className="size-4 shrink-0" />{t(key)}
         </Link>)}
       </nav>

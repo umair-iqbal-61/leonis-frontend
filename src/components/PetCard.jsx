@@ -14,9 +14,9 @@ export default function PetCard({ pet, language, eager }) {
   ].filter(field => field.value)
 
   return (
-    <Link to={`/pets/${pet.id}`} className="group flex min-w-0 flex-col rounded-2xl border border-v2-line bg-v2-surface p-1 shadow-(--leonis-shadow-sm) hover:shadow-(--leonis-shadow-md)">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-xl rounded-ee-[2rem] bg-v2-honey">
-        <PetImage src={pet.avatarUrl || pet.avatar_url} loading={eager ? 'eager' : 'lazy'} />
+    <Link to={`/pets/${pet.id}`} className="v2-clickable-card group flex min-w-0 flex-col rounded-2xl border border-v2-line bg-v2-surface p-1 shadow-(--leonis-shadow-sm)">
+      <div className="v2-card-media relative aspect-[4/3] overflow-hidden rounded-xl rounded-ee-[2rem] bg-v2-honey">
+        <PetImage species={pet.species} src={pet.avatarUrl || pet.avatar_url} loading={eager ? 'eager' : 'lazy'} />
       </div>
       <div className="relative -mt-7 flex grow flex-col gap-3 rounded-t-[1.75rem] bg-v2-surface px-4 pt-4 pb-4 sm:px-5">
         <div className="grid justify-items-start gap-1">

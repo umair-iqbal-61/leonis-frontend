@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import WorkspaceIcon from './WorkspaceIcon'
 
-export default function PetImage({ src, alt = '', loading }) {
+export default function PetImage({ src, alt = '', loading, species }) {
   const [failedSource, setFailedSource] = useState(null)
 
   if (src && failedSource !== src) {
@@ -11,7 +11,7 @@ export default function PetImage({ src, alt = '', loading }) {
 
   return (
     <div className="absolute inset-0 grid place-items-center bg-v2-honey text-v2-accent" aria-hidden="true">
-      <WorkspaceIcon name="pets" className="size-12" />
+      <WorkspaceIcon name={species === 'dairy-cattle' ? 'cattle' : 'pets'} className="size-12 sm:size-15" />
     </div>
   )
 }
