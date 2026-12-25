@@ -5,6 +5,20 @@ import { apiFetch } from '../../lib/api'
 import { recordText } from '../../lib/recordLanguage'
 
 const decisions = { OPEN: 'reopen', REVIEWED: 'review', DISMISSED: 'dismiss', RESOLVED: 'resolve' }
+const calendarFields = new Set(['dateGiven', 'nextDue', 'visitDate', 'nextVisit', 'recordedOn'])
+const calendarOptions = { day: 'numeric', month: 'short', year: 'numeric' }
+
+function formatEvidence(field, value, formatters, t) {
+  if (value == null || value === '') return t('missing')
+  const formatter = field === 'createdAt' ? formatters.time : calendarFields.has(field) ? formatters.date : null
+  if (!formatter) return t(value)
+
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return String(value)
+  return formatter.formatToParts(date)
+    .map(part => part.type === 'dayPeriod' ? part.value.toLocaleUpperCase(formatter.resolvedOptions().locale) : part.value)
+    .join('')
+}
 
 export default function RecordQuality({ petId, petName, language }) {
   const [report, setReport] = useState(null)
@@ -13,6 +27,11 @@ export default function RecordQuality({ petId, petName, language }) {
   const [loading, setLoading] = useState(true)
   const url = `/pets/${petId}/quality`
   const t = (key, parameters) => recordText(language, key, parameters)
+  const locale = language === 'ur' ? 'ur-PK' : 'en-GB'
+  const formatters = {
+    time: new Intl.DateTimeFormat(locale, { ...calendarOptions, hour: 'numeric', minute: '2-digit', hour12: true }),
+    date: new Intl.DateTimeFormat(locale, { ...calendarOptions, timeZone: 'UTC' }),
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -77,7 +96,7 @@ export default function RecordQuality({ petId, petName, language }) {
                     <dl className="space-y-1">
                       {record.fields.map(field => (
                         <div key={field} className="flex flex-wrap gap-1">
-                          <dt>{t(field)}</dt><dd className="wrap-anywhere"><bdi>{t(['dateGiven', 'nextDue'].includes(field) ? record.values[field]?.slice(0, 10) ?? 'missing' : record.values[field] ?? 'missing')}</bdi></dd>
+                          <dt>{t(field)}</dt><dd className="wrap-anywhere"><bdi>{formatEvidence(field, record.values[field], formatters, t)}</bdi></dd>
                         </div>
                       ))}
                     </dl>
